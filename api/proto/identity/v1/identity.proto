@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package identity.v1;
+
+option go_package = "github.com/97vaibhav/go-betting-app/gen/go/identity/v1;identityv1";
+
+import "google/protobuf/timestamp.proto";
+
+enum KYCStatus {
+  KYC_STATUS_UNSPECIFIED = 0;
+  KYC_STATUS_PENDING = 1;
+  KYC_STATUS_VERIFIED = 2;
+  KYC_STATUS_REJECTED = 3;
+}
+
+message User {
+  string user_id = 1;
+  string email = 2;
+  string mobile = 3;
+  string full_name = 4;
+  string dob = 5;
+  string country = 6;
+  string currency = 7;
+  KYCStatus kyc_status = 8;
+  bool is_verified = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message RegisterRequest {
+  string email = 1;
+  string mobile = 2;
+  string password = 3;
+  string full_name = 4;
+  string dob = 5;
+  string country = 6;
+  string currency = 7;
+}
+
+message RegisterResponse {
+  User user = 1;
+  string access_token = 2;
+  string refresh_token = 3;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  User user = 1;
+  string access_token = 2;
+  string refresh_token = 3;
+}
+
+message ValidateTokenRequest {
+  string access_token = 1;
+}
+
+message ValidateTokenResponse {
+  bool valid = 1;
+  string user_id = 2;
+  string email = 3;
+}
+
+message GetUserRequest {
+  string user_id = 1;
+}
+
+message GetUserResponse {
+  User user = 1;
+}
+
+service IdentityService {
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+}

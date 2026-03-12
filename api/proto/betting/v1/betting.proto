@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package betting.v1;
+
+option go_package = "github.com/97vaibhav/go-betting-app/gen/go/betting/v1;bettingv1";
+
+import "google/protobuf/timestamp.proto";
+
+enum BetType {
+  BET_TYPE_UNSPECIFIED = 0;
+  BET_TYPE_SINGLE = 1;
+  BET_TYPE_ACCUMULATOR = 2;
+}
+
+enum BetStatus {
+  BET_STATUS_UNSPECIFIED = 0;
+  BET_STATUS_PENDING = 1;
+  BET_STATUS_ACTIVE = 2;
+  BET_STATUS_WON = 3;
+  BET_STATUS_LOST = 4;
+  BET_STATUS_VOID = 5;
+  BET_STATUS_CASHED_OUT = 6;
+}
+
+enum LegResult {
+  LEG_RESULT_UNSPECIFIED = 0;
+  LEG_RESULT_PENDING = 1;
+  LEG_RESULT_WON = 2;
+  LEG_RESULT_LOST = 3;
+  LEG_RESULT_VOID = 4;
+}
+
+message BetLeg {
+  string leg_id = 1;
+  string slip_id = 2;
+  string selection_id = 3;
+  string event_id = 4;
+  string market_type = 5;
+  string selection_name = 6;
+  string odds_at_placement = 7;
+  int64 stake_cents = 8;
+  LegResult result = 9;
+  google.protobuf.Timestamp created_at = 10;
+}
+
+message BetSlip {
+  string slip_id = 1;
+  string user_id = 2;
+  BetType bet_type = 3;
+  int64 total_stake_cents = 4;
+  int64 potential_payout_cents = 5;
+  BetStatus status = 6;
+  repeated BetLeg legs = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp settled_at = 9;
+}
+
+message PlaceBetLeg {
+  string selection_id = 1;
+  string event_id = 2;
+  string market_type = 3;
+  int64 stake_cents = 4;
+}
+
+message PlaceBetRequest {
+  string user_id = 1;
+  BetType bet_type = 2;
+  int64 total_stake_cents = 3;
+  string idempotency_key = 4;
+  repeated PlaceBetLeg legs = 5;
+}
+
+message PlaceBetResponse {
+  BetSlip bet_slip = 1;
+}
+
+message GetBetRequest {
+  string slip_id = 1;
+}
+
+message GetBetResponse {
+  BetSlip bet_slip = 1;
+}
+
+message GetBetHistoryRequest {
+  string user_id = 1;
+  BetStatus status = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message GetBetHistoryResponse {
+  repeated BetSlip bet_slips = 1;
+  string next_page_token = 2;
+}
+
+service BettingService {
+  rpc PlaceBet(PlaceBetRequest) returns (PlaceBetResponse);
+  rpc GetBet(GetBetRequest) returns (GetBetResponse);
+  rpc GetBetHistory(GetBetHistoryRequest) returns (GetBetHistoryResponse);
+}

@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package wallet.v1;
+
+option go_package = "github.com/97vaibhav/go-betting-app/gen/go/wallet/v1;walletv1";
+
+import "google/protobuf/timestamp.proto";
+
+enum TransactionType {
+  TRANSACTION_TYPE_UNSPECIFIED = 0;
+  TRANSACTION_TYPE_CREDIT = 1;
+  TRANSACTION_TYPE_DEBIT = 2;
+}
+
+enum ReferenceType {
+  REFERENCE_TYPE_UNSPECIFIED = 0;
+  REFERENCE_TYPE_BET = 1;
+  REFERENCE_TYPE_DEPOSIT = 2;
+  REFERENCE_TYPE_WITHDRAWAL = 3;
+  REFERENCE_TYPE_PAYOUT = 4;
+}
+
+message Wallet {
+  string wallet_id = 1;
+  string user_id = 2;
+  string currency = 3;
+  int64 real_balance_cents = 4;
+  int64 bonus_balance_cents = 5;
+  int32 version = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message WalletTransaction {
+  string tx_id = 1;
+  string wallet_id = 2;
+  TransactionType type = 3;
+  int64 amount_cents = 4;
+  int64 balance_after_cents = 5;
+  string reference_id = 6;
+  ReferenceType reference_type = 7;
+  string description = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message GetBalanceRequest {
+  string user_id = 1;
+}
+
+message GetBalanceResponse {
+  Wallet wallet = 1;
+}
+
+message ReserveFundsRequest {
+  string user_id = 1;
+  int64 amount_cents = 2;
+  string reference_id = 3;
+  string description = 4;
+}
+
+message ReserveFundsResponse {
+  bool success = 1;
+  WalletTransaction transaction = 2;
+}
+
+message DebitFundsRequest {
+  string user_id = 1;
+  int64 amount_cents = 2;
+  string reference_id = 3;
+  ReferenceType reference_type = 4;
+  string description = 5;
+}
+
+message DebitFundsResponse {
+  bool success = 1;
+  WalletTransaction transaction = 2;
+}
+
+message CreditFundsRequest {
+  string user_id = 1;
+  int64 amount_cents = 2;
+  string reference_id = 3;
+  ReferenceType reference_type = 4;
+  string description = 5;
+}
+
+message CreditFundsResponse {
+  bool success = 1;
+  WalletTransaction transaction = 2;
+}
+
+service WalletService {
+  rpc GetBalance(GetBalanceRequest) returns (GetBalanceResponse);
+  rpc ReserveFunds(ReserveFundsRequest) returns (ReserveFundsResponse);
+  rpc DebitFunds(DebitFundsRequest) returns (DebitFundsResponse);
+  rpc CreditFunds(CreditFundsRequest) returns (CreditFundsResponse);
+}

@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package odds.v1;
+
+option go_package = "github.com/97vaibhav/go-betting-app/gen/go/odds/v1;oddsv1";
+
+import "google/protobuf/timestamp.proto";
+
+enum EventStatus {
+  EVENT_STATUS_UNSPECIFIED = 0;
+  EVENT_STATUS_UPCOMING = 1;
+  EVENT_STATUS_LIVE = 2;
+  EVENT_STATUS_FINISHED = 3;
+}
+
+enum MarketStatus {
+  MARKET_STATUS_UNSPECIFIED = 0;
+  MARKET_STATUS_OPEN = 1;
+  MARKET_STATUS_SUSPENDED = 2;
+  MARKET_STATUS_CLOSED = 3;
+}
+
+message FootballEvent {
+  string event_id = 1;
+  string home_team = 2;
+  string away_team = 3;
+  string competition = 4;
+  google.protobuf.Timestamp kick_off_time = 5;
+  EventStatus status = 6;
+  int32 home_score = 7;
+  int32 away_score = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message Market {
+  string market_id = 1;
+  string event_id = 2;
+  string market_type = 3;
+  MarketStatus status = 4;
+  string suspend_reason = 5;
+  repeated Selection selections = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message Selection {
+  string selection_id = 1;
+  string market_id = 2;
+  string name = 3;
+  string odds_decimal = 4;
+  google.protobuf.Timestamp odds_updated_at = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message GetEventsRequest {
+  EventStatus status = 1;
+  string competition = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message GetEventsResponse {
+  repeated FootballEvent events = 1;
+  string next_page_token = 2;
+}
+
+message GetMarketsRequest {
+  string event_id = 1;
+}
+
+message GetMarketsResponse {
+  repeated Market markets = 1;
+}
+
+message GetSelectionRequest {
+  string selection_id = 1;
+}
+
+message GetSelectionResponse {
+  Selection selection = 1;
+}
+
+service OddsService {
+  rpc GetEvents(GetEventsRequest) returns (GetEventsResponse);
+  rpc GetMarkets(GetMarketsRequest) returns (GetMarketsResponse);
+  rpc GetSelection(GetSelectionRequest) returns (GetSelectionResponse);
+}
