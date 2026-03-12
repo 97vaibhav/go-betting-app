@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS bet_legs;
+DROP TABLE IF EXISTS bet_slips;

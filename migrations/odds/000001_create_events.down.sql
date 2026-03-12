@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS selections;
+DROP TABLE IF EXISTS markets;
+DROP TABLE IF EXISTS football_events;
