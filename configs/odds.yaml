@@ -1,0 +1,28 @@
+server:
+  grpc_port: 50053
+  http_port: 8083
+
+database:
+  host: localhost
+  port: 5432
+  user: betting
+  password: betting_secret
+  dbname: odds_db
+  sslmode: disable
+  max_conns: 10
+  min_conns: 2
+
+redis:
+  addr: localhost:6379
+  password: ""
+  db: 2
+
+kafka:
+  brokers:
+    - localhost:9092
+
+jwt:
+  secret: change-me-in-production
+  access_duration: 15m
+  refresh_duration: 168h
+  issuer: go-betting-app
