@@ -1,5 +1,8 @@
 .PHONY: proto-gen proto-lint proto-breaking build test clean \
-       migrate-up migrate-down migrate-up-% migrate-down-%
+       migrate-up migrate-down migrate-up-% migrate-down-% \
+       docker-build docker-build-% \
+       infra-up infra-down infra-logs \
+       run-%
 
 # Database connection defaults (override via env vars)
 DB_HOST     ?= localhost
@@ -8,7 +11,10 @@ DB_USER     ?= betting
 DB_PASSWORD ?= betting_secret
 DB_SSLMODE  ?= disable
 
-SERVICES := identity wallet odds betting
+SERVICES     := identity wallet odds betting
+DOCKER_REPO  ?= go-betting-app
+DOCKER_TAG   ?= latest
+COMPOSE_FILE := build/docker-compose.yml
 
 proto-gen:
 	@bash scripts/proto-gen.sh
@@ -21,13 +27,22 @@ proto-breaking:
 
 build:
 	@echo "Building all services..."
-	@go build ./...
+	@for svc in $(SERVICES); do \
+		echo "  cmd/$$svc"; \
+		go build -o bin/$$svc ./cmd/$$svc; \
+	done
 
 test:
 	@go test ./... -v
 
 clean:
-	@rm -rf gen/go
+	@rm -rf gen/go bin/
+
+# --- Run ---
+
+# Run a single service locally: make run-identity
+run-%:
+	@go run ./cmd/$* --config configs/$*.yaml
 
 # --- Migrations ---
 
@@ -53,3 +68,28 @@ migrate-up-%:
 migrate-down-%:
 	@echo "Migrating down: $*_db"
 	@migrate -path migrations/$* -database "postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$*_db?sslmode=$(DB_SSLMODE)" down -all
+
+# --- Docker ---
+
+# Build Docker images for all services
+docker-build:
+	@for svc in $(SERVICES); do \
+		echo "Building image: $(DOCKER_REPO)/$$svc:$(DOCKER_TAG)"; \
+		docker build -f build/Dockerfile.$$svc -t $(DOCKER_REPO)/$$svc:$(DOCKER_TAG) .; \
+	done
+
+# Build a single service image: make docker-build-identity
+docker-build-%:
+	@echo "Building image: $(DOCKER_REPO)/$*:$(DOCKER_TAG)"
+	@docker build -f build/Dockerfile.$* -t $(DOCKER_REPO)/$*:$(DOCKER_TAG) .
+
+# --- Infrastructure (Docker Compose) ---
+
+infra-up:
+	@docker compose -f $(COMPOSE_FILE) up -d
+
+infra-down:
+	@docker compose -f $(COMPOSE_FILE) down
+
+infra-logs:
+	@docker compose -f $(COMPOSE_FILE) logs -f

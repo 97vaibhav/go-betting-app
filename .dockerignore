@@ -1,0 +1,10 @@
+.git
+.github
+.cursor
+.dockerignore
+bin/
+build/docker-compose.yml
+build/init-db.sh
+scripts/
+*.md
+LICENSE

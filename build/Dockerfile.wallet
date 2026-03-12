@@ -1,0 +1,27 @@
+FROM golang:1.25-alpine AS builder
+
+RUN apk add --no-cache git ca-certificates
+
+WORKDIR /src
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+    go build -ldflags="-s -w" -o /bin/wallet ./cmd/wallet
+
+# ---
+
+FROM alpine:3.21
+
+RUN apk add --no-cache ca-certificates tzdata
+
+COPY --from=builder /bin/wallet /usr/local/bin/wallet
+COPY configs/wallet.yaml /etc/betting/wallet.yaml
+
+EXPOSE 50052 8082
+
+ENTRYPOINT ["wallet"]
+CMD ["--config", "/etc/betting/wallet.yaml"]
