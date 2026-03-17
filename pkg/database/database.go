@@ -1,34 +1,43 @@
 package database
 
 import (
-	"context"
 	"fmt"
 
-	"github.com/jackc/pgx/v5/pgxpool"
+	"go.uber.org/zap"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+	"moul.io/zapgorm2"
 
 	"github.com/97vaibhav/go-betting-app/pkg/config"
 )
 
-// Connect creates a pgx connection pool from the given database config.
-// The caller is responsible for calling pool.Close() when done.
-func Connect(ctx context.Context, cfg config.DatabaseConfig) (*pgxpool.Pool, error) {
-	poolCfg, err := pgxpool.ParseConfig(cfg.DSN())
+// Connect opens a GORM database connection from the given config.
+// SQL queries, errors, and slow-query warnings are logged through the
+// provided zap logger via zapgorm2.
+// The caller is responsible for closing the underlying *sql.DB when done.
+func Connect(cfg config.DatabaseConfig, log *zap.Logger) (*gorm.DB, error) {
+	gormLog := zapgorm2.New(log)
+	gormLog.SetAsDefault()
+
+	db, err := gorm.Open(postgres.Open(cfg.DSN()), &gorm.Config{
+		Logger: gormLog,
+	})
 	if err != nil {
-		return nil, fmt.Errorf("parsing pool config: %w", err)
+		return nil, fmt.Errorf("opening database: %w", err)
 	}
 
-	poolCfg.MaxConns = cfg.MaxConns
-	poolCfg.MinConns = cfg.MinConns
-
-	pool, err := pgxpool.NewWithConfig(ctx, poolCfg)
+	sqlDB, err := db.DB()
 	if err != nil {
-		return nil, fmt.Errorf("creating connection pool: %w", err)
+		return nil, fmt.Errorf("getting underlying sql.DB: %w", err)
 	}
 
-	if err := pool.Ping(ctx); err != nil {
-		pool.Close()
+	sqlDB.SetMaxOpenConns(int(cfg.MaxConns))
+	sqlDB.SetMaxIdleConns(int(cfg.MinConns))
+
+	if err := sqlDB.Ping(); err != nil {
+		sqlDB.Close()
 		return nil, fmt.Errorf("pinging database: %w", err)
 	}
 
-	return pool, nil
+	return db, nil
 }

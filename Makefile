@@ -1,4 +1,4 @@
-.PHONY: proto-gen proto-lint proto-breaking build test clean \
+.PHONY: proto-gen proto-lint proto-breaking build test test-integration clean \
        migrate-up migrate-down migrate-up-% migrate-down-% \
        docker-build docker-build-% \
        infra-up infra-down infra-logs \
@@ -34,6 +34,10 @@ build:
 
 test:
 	@go test ./... -v
+
+# Integration tests (requires Docker, uses testcontainers)
+test-integration:
+	@go test -tags=integration ./... -v
 
 clean:
 	@rm -rf gen/go bin/

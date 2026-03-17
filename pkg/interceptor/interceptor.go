@@ -2,9 +2,9 @@ package interceptor
 
 import (
 	"context"
-	"log/slog"
 	"time"
 
+	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -33,7 +33,7 @@ func UserIDFromContext(ctx context.Context) (string, bool) {
 // -------------------------------------------------------------------
 
 // UnaryLogging returns a unary server interceptor that logs every RPC call.
-func UnaryLogging(log *slog.Logger) grpc.UnaryServerInterceptor {
+func UnaryLogging(log *zap.Logger) grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,
 		req any,
@@ -48,16 +48,16 @@ func UnaryLogging(log *slog.Logger) grpc.UnaryServerInterceptor {
 		dur := time.Since(start)
 
 		code := status.Code(err)
-		attrs := []slog.Attr{
-			slog.String("method", info.FullMethod),
-			slog.String("code", code.String()),
-			slog.Duration("duration", dur),
+		fields := []zap.Field{
+			zap.String("method", info.FullMethod),
+			zap.String("code", code.String()),
+			zap.Duration("duration", dur),
 		}
 
 		if err != nil {
-			log.LogAttrs(ctx, slog.LevelError, "rpc failed", attrs...)
+			log.Error("rpc failed", append(fields, zap.Error(err))...)
 		} else {
-			log.LogAttrs(ctx, slog.LevelInfo, "rpc ok", attrs...)
+			log.Info("rpc ok", fields...)
 		}
 		return resp, err
 	}
@@ -113,7 +113,7 @@ func UnaryAuth(mgr *auth.Manager, skipMethods map[string]struct{}) grpc.UnarySer
 
 // UnaryRecovery returns a unary server interceptor that catches panics and
 // converts them into gRPC Internal errors.
-func UnaryRecovery(log *slog.Logger) grpc.UnaryServerInterceptor {
+func UnaryRecovery(log *zap.Logger) grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,
 		req any,
@@ -122,9 +122,9 @@ func UnaryRecovery(log *slog.Logger) grpc.UnaryServerInterceptor {
 	) (resp any, err error) {
 		defer func() {
 			if r := recover(); r != nil {
-				log.ErrorContext(ctx, "panic recovered",
-					slog.Any("panic", r),
-					slog.String("method", info.FullMethod),
+				log.Error("panic recovered",
+					zap.Any("panic", r),
+					zap.String("method", info.FullMethod),
 				)
 				err = status.Errorf(codes.Internal, "internal error")
 			}
