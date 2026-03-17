@@ -18,6 +18,7 @@ const (
 	KindForbidden
 	KindValidation
 	KindConflict
+	KindUnimplemented
 	KindInternal
 )
 
@@ -33,6 +34,8 @@ func (k Kind) String() string {
 		return "validation"
 	case KindConflict:
 		return "conflict"
+	case KindUnimplemented:
+		return "unimplemented"
 	case KindInternal:
 		return "internal"
 	default:
@@ -81,6 +84,10 @@ func Conflict(op, msg string) *Error {
 	return &Error{Kind: KindConflict, Op: op, Message: msg}
 }
 
+func Unimplemented(op, msg string) *Error {
+	return &Error{Kind: KindUnimplemented, Op: op, Message: msg}
+}
+
 func Internal(op string, err error) *Error {
 	return &Error{Kind: KindInternal, Op: op, Message: "internal error", Err: err}
 }
@@ -107,6 +114,8 @@ func (k Kind) GRPCCode() codes.Code {
 		return codes.InvalidArgument
 	case KindConflict:
 		return codes.AlreadyExists
+	case KindUnimplemented:
+		return codes.Unimplemented
 	case KindInternal:
 		return codes.Internal
 	default:

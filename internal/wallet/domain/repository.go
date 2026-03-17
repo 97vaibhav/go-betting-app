@@ -24,3 +24,26 @@ type TransactionRepository interface {
 	) (*WalletTransaction, error)
 }
 
+// LedgerRepository applies balance mutations and records the corresponding
+// wallet transaction atomically (i.e., within a single database transaction),
+// while enforcing idempotency on (reference_type, reference_id, type).
+type LedgerRepository interface {
+	Debit(
+		ctx context.Context,
+		userID string,
+		amountCents int64,
+		referenceType ReferenceType,
+		referenceID string,
+		description string,
+	) (wallet *Wallet, tx *WalletTransaction, err error)
+
+	Credit(
+		ctx context.Context,
+		userID string,
+		amountCents int64,
+		referenceType ReferenceType,
+		referenceID string,
+		description string,
+	) (wallet *Wallet, tx *WalletTransaction, err error)
+}
+
