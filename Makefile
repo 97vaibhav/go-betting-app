@@ -1,5 +1,6 @@
 .PHONY: proto-gen proto-lint proto-breaking build test test-integration clean \
        migrate-up migrate-down migrate-up-% migrate-down-% \
+       ensure-migrate \
        docker-build docker-build-% \
        infra-up infra-down infra-logs \
        run-%
@@ -49,6 +50,13 @@ run-%:
 	@go run ./cmd/$* --config configs/$*.yaml
 
 # --- Migrations ---
+
+# Install the `migrate` CLI if missing.
+ensure-migrate:
+	@command -v migrate >/dev/null 2>&1 || ( \
+		echo "Installing golang-migrate CLI (migrate)..." && \
+		go install github.com/golang-migrate/migrate/v4/cmd/migrate@latest \
+	)
 
 # Run all migrations for all services
 migrate-up:
