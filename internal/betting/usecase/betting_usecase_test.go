@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -10,6 +11,7 @@ import (
 	"go.uber.org/zap/zaptest"
 
 	"github.com/97vaibhav/go-betting-app/internal/betting/domain"
+	"github.com/97vaibhav/go-betting-app/internal/betting/grader"
 	apperr "github.com/97vaibhav/go-betting-app/pkg/errors"
 )
 
@@ -17,7 +19,10 @@ type mockBetRepo struct {
 	placeBetFunc             func(ctx context.Context, slip *domain.BetSlip) error
 	getBetByIDFunc           func(ctx context.Context, slipID string) (*domain.BetSlip, error)
 	getBetHistoryFunc        func(ctx context.Context, userID string, status *domain.BetStatus, limit int, pageToken string) ([]domain.BetSlip, string, error)
-	isIdempotencyKeyUsedFunc func(ctx context.Context, key string) (bool, *domain.BetSlip, error)
+	isIdempotencyKeyUsedFunc   func(ctx context.Context, key string) (bool, *domain.BetSlip, error)
+	getPendingLegsFunc       func(ctx context.Context, eventID string) ([]domain.BetLeg, error)
+	settleLegFunc            func(ctx context.Context, legID string, result domain.LegResult) error
+	settleSlipFunc           func(ctx context.Context, slipID string, status domain.BetStatus, settledAt time.Time) error
 }
 
 func (m *mockBetRepo) PlaceBet(ctx context.Context, slip *domain.BetSlip) error {
@@ -45,6 +50,25 @@ func (m *mockBetRepo) IsIdempotencyKeyUsed(ctx context.Context, key string) (boo
 	return false, nil, nil
 }
 
+func (m *mockBetRepo) GetPendingLegsByEventID(ctx context.Context, eventID string) ([]domain.BetLeg, error) {
+	if m.getPendingLegsFunc != nil {
+		return m.getPendingLegsFunc(ctx, eventID)
+	}
+	return nil, nil
+}
+func (m *mockBetRepo) SettleLeg(ctx context.Context, legID string, result domain.LegResult) error {
+	if m.settleLegFunc != nil {
+		return m.settleLegFunc(ctx, legID, result)
+	}
+	return nil
+}
+func (m *mockBetRepo) SettleSlip(ctx context.Context, slipID string, status domain.BetStatus, settledAt time.Time) error {
+	if m.settleSlipFunc != nil {
+		return m.settleSlipFunc(ctx, slipID, status, settledAt)
+	}
+	return nil
+}
+
 type mockOddsGateway struct {
 	verifySelectionFunc func(ctx context.Context, selectionID string, eventID string) (*domain.OddsSelectionInfo, error)
 }
@@ -54,6 +78,25 @@ func (m *mockOddsGateway) VerifySelection(ctx context.Context, selectionID strin
 		return m.verifySelectionFunc(ctx, selectionID, eventID)
 	}
 	return nil, nil
+}
+
+type mockBetPublisher struct {
+	publishBetPlacedFunc  func(ctx context.Context, slip *domain.BetSlip) error
+	publishBetSettledFunc func(ctx context.Context, slip *domain.BetSlip) error
+}
+
+func (m *mockBetPublisher) PublishBetPlaced(ctx context.Context, slip *domain.BetSlip) error {
+	if m.publishBetPlacedFunc != nil {
+		return m.publishBetPlacedFunc(ctx, slip)
+	}
+	return nil
+}
+
+func (m *mockBetPublisher) PublishBetSettled(ctx context.Context, slip *domain.BetSlip) error {
+	if m.publishBetSettledFunc != nil {
+		return m.publishBetSettledFunc(ctx, slip)
+	}
+	return nil
 }
 
 type mockWalletGateway struct {
@@ -113,7 +156,7 @@ func TestPlaceBet(t *testing.T) {
 			},
 		}
 
-		uc := NewBettingUseCase(repo, odds, wallet, zaptest.NewLogger(t))
+		uc := NewBettingUseCase(repo, odds, wallet, &mockBetPublisher{}, grader.NewDefaultRegistry(), zaptest.NewLogger(t))
 
 		params := PlaceBetParams{
 			UserID:          userID,
@@ -131,7 +174,7 @@ func TestPlaceBet(t *testing.T) {
 	})
 
 	t.Run("accumulator requires 2 legs", func(t *testing.T) {
-		uc := NewBettingUseCase(&mockBetRepo{}, &mockOddsGateway{}, &mockWalletGateway{}, zaptest.NewLogger(t))
+		uc := NewBettingUseCase(&mockBetRepo{}, &mockOddsGateway{}, &mockWalletGateway{}, &mockBetPublisher{}, grader.NewDefaultRegistry(), zaptest.NewLogger(t))
 		params := PlaceBetParams{
 			UserID:          userID,
 			BetType:         domain.BetTypeAccumulator,
@@ -160,7 +203,7 @@ func TestPlaceBet(t *testing.T) {
 			},
 		}
 
-		uc := NewBettingUseCase(&mockBetRepo{}, odds, wallet, zaptest.NewLogger(t))
+		uc := NewBettingUseCase(&mockBetRepo{}, odds, wallet, &mockBetPublisher{}, grader.NewDefaultRegistry(), zaptest.NewLogger(t))
 		params := PlaceBetParams{
 			UserID:          userID,
 			BetType:         domain.BetTypeSingle,
@@ -184,7 +227,7 @@ func TestPlaceBet(t *testing.T) {
 			},
 		}
 
-		uc := NewBettingUseCase(&mockBetRepo{}, odds, &mockWalletGateway{}, zaptest.NewLogger(t))
+		uc := NewBettingUseCase(&mockBetRepo{}, odds, &mockWalletGateway{}, &mockBetPublisher{}, grader.NewDefaultRegistry(), zaptest.NewLogger(t))
 		params := PlaceBetParams{
 			UserID:          userID,
 			BetType:         domain.BetTypeSingle,
@@ -196,5 +239,69 @@ func TestPlaceBet(t *testing.T) {
 		_, err := uc.PlaceBet(context.Background(), params)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "not open")
+	})
+}
+
+func TestSettleBets(t *testing.T) {
+	t.Parallel()
+
+	eventID := "e1"
+	slipID := "slip1"
+	userID := "u1"
+
+	t.Run("settle winning single bet", func(t *testing.T) {
+		repo := &mockBetRepo{
+			getPendingLegsFunc: func(ctx context.Context, eID string) ([]domain.BetLeg, error) {
+				return []domain.BetLeg{
+					{ID: "leg1", SlipID: slipID, MarketType: "1X2", SelectionName: "Home"},
+				}, nil
+			},
+			settleLegFunc: func(ctx context.Context, legID string, result domain.LegResult) error {
+				assert.Equal(t, domain.LegResultWon, result)
+				return nil
+			},
+			getBetByIDFunc: func(ctx context.Context, sID string) (*domain.BetSlip, error) {
+				return &domain.BetSlip{
+					ID:                   slipID,
+					UserID:               userID,
+					Status:               domain.BetStatusPending,
+					PotentialPayoutCents: 1500,
+					Legs: []domain.BetLeg{
+						{ID: "leg1", Result: domain.LegResultWon}, // Already updated in evaluateSlip
+					},
+				}, nil
+			},
+			settleSlipFunc: func(ctx context.Context, sID string, status domain.BetStatus, settledAt time.Time) error {
+				assert.Equal(t, domain.BetStatusWon, status)
+				return nil
+			},
+		}
+
+		walletCalled := false
+		wallet := &mockWalletGateway{
+			creditFundsFunc: func(ctx context.Context, uID string, amt int64, ref string, desc string) error {
+				assert.Equal(t, userID, uID)
+				assert.Equal(t, int64(1500), amt)
+				walletCalled = true
+				return nil
+			},
+		}
+
+		pubCalled := false
+		pub := &mockBetPublisher{
+			publishBetSettledFunc: func(ctx context.Context, slip *domain.BetSlip) error {
+				assert.Equal(t, slipID, slip.ID)
+				assert.Equal(t, domain.BetStatusWon, slip.Status)
+				pubCalled = true
+				return nil
+			},
+		}
+
+		uc := NewBettingUseCase(repo, nil, wallet, pub, grader.NewDefaultRegistry(), zaptest.NewLogger(t))
+
+		err := uc.SettleBets(context.Background(), eventID, 2, 1) // Home Win
+		require.NoError(t, err)
+		assert.True(t, walletCalled)
+		assert.True(t, pubCalled)
 	})
 }

@@ -16,14 +16,18 @@ import (
 	bettingv1 "github.com/97vaibhav/go-betting-app/gen/go/betting/v1"
 	"github.com/97vaibhav/go-betting-app/internal/betting/domain"
 	gatewaygrpc "github.com/97vaibhav/go-betting-app/internal/betting/gateway/grpc"
+	"github.com/97vaibhav/go-betting-app/internal/betting/grader"
 	handlergrpc "github.com/97vaibhav/go-betting-app/internal/betting/handler/grpc"
+	"github.com/97vaibhav/go-betting-app/internal/betting/publisher"
 	betpostgres "github.com/97vaibhav/go-betting-app/internal/betting/repository/postgres"
 	"github.com/97vaibhav/go-betting-app/internal/betting/usecase"
+	"github.com/97vaibhav/go-betting-app/internal/betting/consumer"
 
 	"github.com/97vaibhav/go-betting-app/pkg/auth"
 	"github.com/97vaibhav/go-betting-app/pkg/config"
 	"github.com/97vaibhav/go-betting-app/pkg/database"
 	"github.com/97vaibhav/go-betting-app/pkg/interceptor"
+	appkafka "github.com/97vaibhav/go-betting-app/pkg/kafka"
 )
 
 func main() {
@@ -58,11 +62,6 @@ func main() {
 	authMgr := auth.NewManager(cfg.JWT)
 	betRepo := betpostgres.NewBetRepository(db, log)
 
-	// In a real production setup, these addresses would come from the loaded config, 
-	// e.g. via an injected service registry or custom config fields, but we'll use a 
-	// hardcoded fallback if they aren't in standard config struct.
-	// Since `config.Config` from pkg/config doesn't have `Services.Odds`, we'll hardcode or use env for now.
-	// We will read them from env variables or assume default ports on localhost.
 	oddsAddress := "localhost:50052"
 	walletAddress := "localhost:50053"
 
@@ -80,8 +79,31 @@ func main() {
 	defer walletConn.Close()
 	walletGateway := gatewaygrpc.NewWalletGateway(walletConn, log)
 
-	betUseCase := usecase.NewBettingUseCase(betRepo, oddsGateway, walletGateway, log)
+	// Kafka Setup
+	kafkaBrokers := []string{"localhost:9092"}
+	placedProducer := appkafka.NewProducer(kafkaBrokers, "bet.placed", log)
+	defer placedProducer.Close()
+	settledProducer := appkafka.NewProducer(kafkaBrokers, "bet.settled", log)
+	defer settledProducer.Close()
+	
+	betPublisher := publisher.NewBetEventPublisher(placedProducer, settledProducer, log)
+	graders := grader.NewDefaultRegistry()
+
+	betUseCase := usecase.NewBettingUseCase(betRepo, oddsGateway, walletGateway, betPublisher, graders, log)
 	betHandler := handlergrpc.NewServer(betUseCase)
+
+	// Match Event Consumer Setup
+	matchConsumer := appkafka.NewConsumer(kafkaBrokers, "match.event", "betting-service", log)
+	defer matchConsumer.Close()
+	
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	// Start Kafka consumer in background
+	go func() {
+		evConsumer := consumer.NewMatchEventConsumer(matchConsumer, betUseCase, log)
+		evConsumer.Start(ctx)
+	}()
 
 	skipMethods := map[string]struct{}{} // All endpoints require auth
 
@@ -100,9 +122,6 @@ func main() {
 		log.Fatal("failed to listen", zap.Int("port", cfg.Server.GRPCPort), zap.Error(err))
 	}
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
 	go func() {
 		log.Info("betting service started", zap.Int("grpc_port", cfg.Server.GRPCPort))
 		if err := grpcServer.Serve(lis); err != nil {
@@ -117,9 +136,11 @@ func main() {
 	select {
 	case sig := <-quit:
 		log.Info("shutting down", zap.String("signal", sig.String()))
+		cancel() // This will signal the Kafka consumer to stop
 	case <-ctx.Done():
 	}
 
 	grpcServer.GracefulStop()
 	log.Info("betting service stopped")
 }
+

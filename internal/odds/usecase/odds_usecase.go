@@ -17,15 +17,45 @@ import (
 type OddsUseCase struct {
 	eventRepo  domain.EventRepository
 	marketRepo domain.MarketRepository
+	publisher  domain.EventPublisher
 	log        *zap.Logger
 }
 
-func NewOddsUseCase(eventRepo domain.EventRepository, marketRepo domain.MarketRepository, log *zap.Logger) *OddsUseCase {
+func NewOddsUseCase(eventRepo domain.EventRepository, marketRepo domain.MarketRepository, publisher domain.EventPublisher, log *zap.Logger) *OddsUseCase {
 	return &OddsUseCase{
 		eventRepo:  eventRepo,
 		marketRepo: marketRepo,
+		publisher:  publisher,
 		log:        log.Named("odds.usecase"),
 	}
+}
+
+// UpdateEventResult updates a match's scores/status and publishes a match.event to Kafka.
+func (uc *OddsUseCase) UpdateEventResult(ctx context.Context, eventID string, homeScore, awayScore int32, status domain.EventStatus) (*domain.FootballEvent, error) {
+	const op = "usecase.UpdateEventResult"
+
+	if eventID == "" {
+		return nil, apperr.Validation(op, "event_id is required")
+	}
+
+	event, err := uc.eventRepo.UpdateEventResult(ctx, eventID, homeScore, awayScore, status)
+	if err != nil {
+		return nil, err
+	}
+
+	// Publish to Kafka (fire-and-forget for now; don't fail the RPC if Kafka is down)
+	msg := domain.MatchEventMessage{
+		EventID:   event.ID,
+		Status:    event.Status,
+		HomeScore: event.HomeScore,
+		AwayScore: event.AwayScore,
+	}
+	if pubErr := uc.publisher.PublishMatchEvent(ctx, msg); pubErr != nil {
+		uc.log.Error("failed to publish match event to Kafka (non-fatal)", zap.String("op", op), zap.Error(pubErr))
+		// We don't return the error — the DB is already updated.
+	}
+
+	return event, nil
 }
 
 // encodeCursor creates a base64 page_token based on kick_off_time and event_id

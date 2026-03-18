@@ -81,8 +81,20 @@ message GetSelectionResponse {
   Selection selection = 1;
 }
 
+message UpdateEventResultRequest {
+  string event_id = 1;
+  int32 home_score = 2;
+  int32 away_score = 3;
+  EventStatus status = 4;
+}
+
+message UpdateEventResultResponse {
+  FootballEvent event = 1;
+}
+
 service OddsService {
   rpc GetEvents(GetEventsRequest) returns (GetEventsResponse);
   rpc GetMarkets(GetMarketsRequest) returns (GetMarketsResponse);
   rpc GetSelection(GetSelectionRequest) returns (GetSelectionResponse);
+  rpc UpdateEventResult(UpdateEventResultRequest) returns (UpdateEventResultResponse);
 }

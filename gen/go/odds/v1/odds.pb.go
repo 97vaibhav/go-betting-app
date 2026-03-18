@@ -722,6 +722,118 @@ func (x *GetSelectionResponse) GetSelection() *Selection {
 	return nil
 }
 
+type UpdateEventResultRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	HomeScore     int32                  `protobuf:"varint,2,opt,name=home_score,json=homeScore,proto3" json:"home_score,omitempty"`
+	AwayScore     int32                  `protobuf:"varint,3,opt,name=away_score,json=awayScore,proto3" json:"away_score,omitempty"`
+	Status        EventStatus            `protobuf:"varint,4,opt,name=status,proto3,enum=odds.v1.EventStatus" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateEventResultRequest) Reset() {
+	*x = UpdateEventResultRequest{}
+	mi := &file_odds_v1_odds_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateEventResultRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateEventResultRequest) ProtoMessage() {}
+
+func (x *UpdateEventResultRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_odds_v1_odds_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateEventResultRequest.ProtoReflect.Descriptor instead.
+func (*UpdateEventResultRequest) Descriptor() ([]byte, []int) {
+	return file_odds_v1_odds_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UpdateEventResultRequest) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *UpdateEventResultRequest) GetHomeScore() int32 {
+	if x != nil {
+		return x.HomeScore
+	}
+	return 0
+}
+
+func (x *UpdateEventResultRequest) GetAwayScore() int32 {
+	if x != nil {
+		return x.AwayScore
+	}
+	return 0
+}
+
+func (x *UpdateEventResultRequest) GetStatus() EventStatus {
+	if x != nil {
+		return x.Status
+	}
+	return EventStatus_EVENT_STATUS_UNSPECIFIED
+}
+
+type UpdateEventResultResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Event         *FootballEvent         `protobuf:"bytes,1,opt,name=event,proto3" json:"event,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateEventResultResponse) Reset() {
+	*x = UpdateEventResultResponse{}
+	mi := &file_odds_v1_odds_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateEventResultResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateEventResultResponse) ProtoMessage() {}
+
+func (x *UpdateEventResultResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_odds_v1_odds_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateEventResultResponse.ProtoReflect.Descriptor instead.
+func (*UpdateEventResultResponse) Descriptor() ([]byte, []int) {
+	return file_odds_v1_odds_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *UpdateEventResultResponse) GetEvent() *FootballEvent {
+	if x != nil {
+		return x.Event
+	}
+	return nil
+}
+
 var File_odds_v1_odds_proto protoreflect.FileDescriptor
 
 const file_odds_v1_odds_proto_rawDesc = "" +
@@ -781,7 +893,16 @@ const file_odds_v1_odds_proto_rawDesc = "" +
 	"\x13GetSelectionRequest\x12!\n" +
 	"\fselection_id\x18\x01 \x01(\tR\vselectionId\"H\n" +
 	"\x14GetSelectionResponse\x120\n" +
-	"\tselection\x18\x01 \x01(\v2\x12.odds.v1.SelectionR\tselection*x\n" +
+	"\tselection\x18\x01 \x01(\v2\x12.odds.v1.SelectionR\tselection\"\xa1\x01\n" +
+	"\x18UpdateEventResultRequest\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x1d\n" +
+	"\n" +
+	"home_score\x18\x02 \x01(\x05R\thomeScore\x12\x1d\n" +
+	"\n" +
+	"away_score\x18\x03 \x01(\x05R\tawayScore\x12,\n" +
+	"\x06status\x18\x04 \x01(\x0e2\x14.odds.v1.EventStatusR\x06status\"I\n" +
+	"\x19UpdateEventResultResponse\x12,\n" +
+	"\x05event\x18\x01 \x01(\v2\x16.odds.v1.FootballEventR\x05event*x\n" +
 	"\vEventStatus\x12\x1c\n" +
 	"\x18EVENT_STATUS_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15EVENT_STATUS_UPCOMING\x10\x01\x12\x15\n" +
@@ -791,12 +912,13 @@ const file_odds_v1_odds_proto_rawDesc = "" +
 	"\x19MARKET_STATUS_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12MARKET_STATUS_OPEN\x10\x01\x12\x1b\n" +
 	"\x17MARKET_STATUS_SUSPENDED\x10\x02\x12\x18\n" +
-	"\x14MARKET_STATUS_CLOSED\x10\x032\xe5\x01\n" +
+	"\x14MARKET_STATUS_CLOSED\x10\x032\xc1\x02\n" +
 	"\vOddsService\x12B\n" +
 	"\tGetEvents\x12\x19.odds.v1.GetEventsRequest\x1a\x1a.odds.v1.GetEventsResponse\x12E\n" +
 	"\n" +
 	"GetMarkets\x12\x1a.odds.v1.GetMarketsRequest\x1a\x1b.odds.v1.GetMarketsResponse\x12K\n" +
-	"\fGetSelection\x12\x1c.odds.v1.GetSelectionRequest\x1a\x1d.odds.v1.GetSelectionResponseB;Z9github.com/97vaibhav/go-betting-app/gen/go/odds/v1;oddsv1b\x06proto3"
+	"\fGetSelection\x12\x1c.odds.v1.GetSelectionRequest\x1a\x1d.odds.v1.GetSelectionResponse\x12Z\n" +
+	"\x11UpdateEventResult\x12!.odds.v1.UpdateEventResultRequest\x1a\".odds.v1.UpdateEventResultResponseB;Z9github.com/97vaibhav/go-betting-app/gen/go/odds/v1;oddsv1b\x06proto3"
 
 var (
 	file_odds_v1_odds_proto_rawDescOnce sync.Once
@@ -811,47 +933,53 @@ func file_odds_v1_odds_proto_rawDescGZIP() []byte {
 }
 
 var file_odds_v1_odds_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_odds_v1_odds_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_odds_v1_odds_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_odds_v1_odds_proto_goTypes = []any{
-	(EventStatus)(0),              // 0: odds.v1.EventStatus
-	(MarketStatus)(0),             // 1: odds.v1.MarketStatus
-	(*FootballEvent)(nil),         // 2: odds.v1.FootballEvent
-	(*Market)(nil),                // 3: odds.v1.Market
-	(*Selection)(nil),             // 4: odds.v1.Selection
-	(*GetEventsRequest)(nil),      // 5: odds.v1.GetEventsRequest
-	(*GetEventsResponse)(nil),     // 6: odds.v1.GetEventsResponse
-	(*GetMarketsRequest)(nil),     // 7: odds.v1.GetMarketsRequest
-	(*GetMarketsResponse)(nil),    // 8: odds.v1.GetMarketsResponse
-	(*GetSelectionRequest)(nil),   // 9: odds.v1.GetSelectionRequest
-	(*GetSelectionResponse)(nil),  // 10: odds.v1.GetSelectionResponse
-	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
+	(EventStatus)(0),                  // 0: odds.v1.EventStatus
+	(MarketStatus)(0),                 // 1: odds.v1.MarketStatus
+	(*FootballEvent)(nil),             // 2: odds.v1.FootballEvent
+	(*Market)(nil),                    // 3: odds.v1.Market
+	(*Selection)(nil),                 // 4: odds.v1.Selection
+	(*GetEventsRequest)(nil),          // 5: odds.v1.GetEventsRequest
+	(*GetEventsResponse)(nil),         // 6: odds.v1.GetEventsResponse
+	(*GetMarketsRequest)(nil),         // 7: odds.v1.GetMarketsRequest
+	(*GetMarketsResponse)(nil),        // 8: odds.v1.GetMarketsResponse
+	(*GetSelectionRequest)(nil),       // 9: odds.v1.GetSelectionRequest
+	(*GetSelectionResponse)(nil),      // 10: odds.v1.GetSelectionResponse
+	(*UpdateEventResultRequest)(nil),  // 11: odds.v1.UpdateEventResultRequest
+	(*UpdateEventResultResponse)(nil), // 12: odds.v1.UpdateEventResultResponse
+	(*timestamppb.Timestamp)(nil),     // 13: google.protobuf.Timestamp
 }
 var file_odds_v1_odds_proto_depIdxs = []int32{
-	11, // 0: odds.v1.FootballEvent.kick_off_time:type_name -> google.protobuf.Timestamp
+	13, // 0: odds.v1.FootballEvent.kick_off_time:type_name -> google.protobuf.Timestamp
 	0,  // 1: odds.v1.FootballEvent.status:type_name -> odds.v1.EventStatus
-	11, // 2: odds.v1.FootballEvent.created_at:type_name -> google.protobuf.Timestamp
-	11, // 3: odds.v1.FootballEvent.updated_at:type_name -> google.protobuf.Timestamp
+	13, // 2: odds.v1.FootballEvent.created_at:type_name -> google.protobuf.Timestamp
+	13, // 3: odds.v1.FootballEvent.updated_at:type_name -> google.protobuf.Timestamp
 	1,  // 4: odds.v1.Market.status:type_name -> odds.v1.MarketStatus
 	4,  // 5: odds.v1.Market.selections:type_name -> odds.v1.Selection
-	11, // 6: odds.v1.Market.created_at:type_name -> google.protobuf.Timestamp
-	11, // 7: odds.v1.Market.updated_at:type_name -> google.protobuf.Timestamp
-	11, // 8: odds.v1.Selection.odds_updated_at:type_name -> google.protobuf.Timestamp
-	11, // 9: odds.v1.Selection.created_at:type_name -> google.protobuf.Timestamp
+	13, // 6: odds.v1.Market.created_at:type_name -> google.protobuf.Timestamp
+	13, // 7: odds.v1.Market.updated_at:type_name -> google.protobuf.Timestamp
+	13, // 8: odds.v1.Selection.odds_updated_at:type_name -> google.protobuf.Timestamp
+	13, // 9: odds.v1.Selection.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 10: odds.v1.GetEventsRequest.status:type_name -> odds.v1.EventStatus
 	2,  // 11: odds.v1.GetEventsResponse.events:type_name -> odds.v1.FootballEvent
 	3,  // 12: odds.v1.GetMarketsResponse.markets:type_name -> odds.v1.Market
 	4,  // 13: odds.v1.GetSelectionResponse.selection:type_name -> odds.v1.Selection
-	5,  // 14: odds.v1.OddsService.GetEvents:input_type -> odds.v1.GetEventsRequest
-	7,  // 15: odds.v1.OddsService.GetMarkets:input_type -> odds.v1.GetMarketsRequest
-	9,  // 16: odds.v1.OddsService.GetSelection:input_type -> odds.v1.GetSelectionRequest
-	6,  // 17: odds.v1.OddsService.GetEvents:output_type -> odds.v1.GetEventsResponse
-	8,  // 18: odds.v1.OddsService.GetMarkets:output_type -> odds.v1.GetMarketsResponse
-	10, // 19: odds.v1.OddsService.GetSelection:output_type -> odds.v1.GetSelectionResponse
-	17, // [17:20] is the sub-list for method output_type
-	14, // [14:17] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	0,  // 14: odds.v1.UpdateEventResultRequest.status:type_name -> odds.v1.EventStatus
+	2,  // 15: odds.v1.UpdateEventResultResponse.event:type_name -> odds.v1.FootballEvent
+	5,  // 16: odds.v1.OddsService.GetEvents:input_type -> odds.v1.GetEventsRequest
+	7,  // 17: odds.v1.OddsService.GetMarkets:input_type -> odds.v1.GetMarketsRequest
+	9,  // 18: odds.v1.OddsService.GetSelection:input_type -> odds.v1.GetSelectionRequest
+	11, // 19: odds.v1.OddsService.UpdateEventResult:input_type -> odds.v1.UpdateEventResultRequest
+	6,  // 20: odds.v1.OddsService.GetEvents:output_type -> odds.v1.GetEventsResponse
+	8,  // 21: odds.v1.OddsService.GetMarkets:output_type -> odds.v1.GetMarketsResponse
+	10, // 22: odds.v1.OddsService.GetSelection:output_type -> odds.v1.GetSelectionResponse
+	12, // 23: odds.v1.OddsService.UpdateEventResult:output_type -> odds.v1.UpdateEventResultResponse
+	20, // [20:24] is the sub-list for method output_type
+	16, // [16:20] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_odds_v1_odds_proto_init() }
@@ -865,7 +993,7 @@ func file_odds_v1_odds_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_odds_v1_odds_proto_rawDesc), len(file_odds_v1_odds_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   9,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

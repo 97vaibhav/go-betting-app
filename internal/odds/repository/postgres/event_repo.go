@@ -52,3 +52,31 @@ func (r *EventRepository) GetEvents(ctx context.Context, status *domain.EventSta
 
 	return events, nil
 }
+
+func (r *EventRepository) UpdateEventResult(ctx context.Context, eventID string, homeScore, awayScore int32, status domain.EventStatus) (*domain.FootballEvent, error) {
+	const op = "postgres.EventRepository.UpdateEventResult"
+
+	result := r.db.WithContext(ctx).
+		Model(&domain.FootballEvent{}).
+		Where("event_id = ?", eventID).
+		Updates(map[string]interface{}{
+			"home_score": homeScore,
+			"away_score": awayScore,
+			"status":     status,
+		})
+
+	if result.Error != nil {
+		r.log.Error("failed to update event result", zap.String("op", op), zap.Error(result.Error))
+		return nil, apperr.Internal(op, result.Error)
+	}
+	if result.RowsAffected == 0 {
+		return nil, apperr.NotFound(op, "event not found")
+	}
+
+	var event domain.FootballEvent
+	if err := r.db.WithContext(ctx).Where("event_id = ?", eventID).First(&event).Error; err != nil {
+		return nil, apperr.Internal(op, err)
+	}
+
+	return &event, nil
+}

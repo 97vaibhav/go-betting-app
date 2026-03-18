@@ -3,12 +3,14 @@ package usecase
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"go.uber.org/zap"
 
 	"github.com/google/uuid"
 
 	"github.com/97vaibhav/go-betting-app/internal/betting/domain"
+	"github.com/97vaibhav/go-betting-app/internal/betting/publisher"
 	apperr "github.com/97vaibhav/go-betting-app/pkg/errors"
 )
 
@@ -16,14 +18,18 @@ type BettingUseCase struct {
 	betRepo       domain.BetRepository
 	oddsGateway   domain.OddsGateway
 	walletGateway domain.WalletGateway
+	publisher     publisher.BetEventPublisher
+	graders       domain.GraderRegistry
 	log           *zap.Logger
 }
 
-func NewBettingUseCase(r domain.BetRepository, o domain.OddsGateway, w domain.WalletGateway, log *zap.Logger) *BettingUseCase {
+func NewBettingUseCase(r domain.BetRepository, o domain.OddsGateway, w domain.WalletGateway, pub publisher.BetEventPublisher, graders domain.GraderRegistry, log *zap.Logger) *BettingUseCase {
 	return &BettingUseCase{
 		betRepo:       r,
 		oddsGateway:   o,
 		walletGateway: w,
+		publisher:     pub,
+		graders:       graders,
 		log:           log.Named("betting.usecase"),
 	}
 }
@@ -148,6 +154,11 @@ func (uc *BettingUseCase) PlaceBet(ctx context.Context, p PlaceBetParams) (*doma
 		return nil, err
 	}
 
+	// Publish bet.placed event (fire-and-forget, non-fatal if it fails)
+	if pubErr := uc.publisher.PublishBetPlaced(ctx, slip); pubErr != nil {
+		uc.log.Error("failed to publish bet.placed event", zap.String("slip_id", slipID), zap.Error(pubErr))
+	}
+
 	return slip, nil
 }
 
@@ -171,4 +182,129 @@ func (uc *BettingUseCase) GetBetHistory(ctx context.Context, userID string, stat
 	
 	// We'll pass the page token straight to repository for simplicity
 	return uc.betRepo.GetBetHistory(ctx, userID, status, limit, pageToken)
+}
+
+// SettleBets is triggered by a match.event from Kafka.
+// It finds all pending legs for the event, grades them, and settles the parent slips.
+func (uc *BettingUseCase) SettleBets(ctx context.Context, eventID string, homeScore, awayScore int32) error {
+	const op = "usecase.SettleBets"
+
+	legs, err := uc.betRepo.GetPendingLegsByEventID(ctx, eventID)
+	if err != nil {
+		return err
+	}
+
+	if len(legs) == 0 {
+		uc.log.Info("no pending legs found for event", zap.String("event_id", eventID))
+		return nil
+	}
+
+	// Group legs by SlipID so we can evaluate the parent slip later
+	slipIDs := make(map[string]struct{})
+
+	for _, leg := range legs {
+		grader, ok := uc.graders[leg.MarketType]
+		if !ok {
+			uc.log.Error("no grader found for market type", zap.String("market_type", leg.MarketType))
+			continue
+		}
+
+		result := grader.Grade(leg.SelectionName, homeScore, awayScore)
+		if err := uc.betRepo.SettleLeg(ctx, leg.ID, result); err != nil {
+			uc.log.Error("failed to settle leg", zap.String("leg_id", leg.ID), zap.Error(err))
+			continue
+		}
+		
+		slipIDs[leg.SlipID] = struct{}{}
+	}
+
+	// For each affected slip, evaluate if the whole slip is completed
+	for slipID := range slipIDs {
+		if err := uc.evaluateSlipSettlement(ctx, slipID); err != nil {
+			uc.log.Error("failed to evaluate slip", zap.String("slip_id", slipID), zap.Error(err))
+		}
+	}
+
+	return nil
+}
+
+// evaluateSlipSettlement checks if all legs of a slip are graded.
+// If so, it updates the slip status, credits user if won, and publishes bet.settled.
+func (uc *BettingUseCase) evaluateSlipSettlement(ctx context.Context, slipID string) error {
+	slip, err := uc.betRepo.GetBetByID(ctx, slipID)
+	if err != nil {
+		return err
+	}
+
+	if slip.Status != domain.BetStatusPending && slip.Status != domain.BetStatusActive {
+		return nil // Already settled
+	}
+
+	allSettled := true
+	anyLost := false
+	anyVoid := false
+
+	for _, leg := range slip.Legs {
+		if leg.Result == domain.LegResultPending {
+			allSettled = false
+			break
+		}
+		if leg.Result == domain.LegResultLost {
+			anyLost = true
+		}
+		if leg.Result == domain.LegResultVoid {
+			anyVoid = true
+		}
+	}
+
+	// If single leg lost, the whole accumulator/single slip is lost immediately
+	// Even if other legs are pending.
+	finalStatus := domain.BetStatusUnspecified
+
+	if anyLost {
+		finalStatus = domain.BetStatusLost
+	} else if allSettled {
+		if anyVoid {
+			finalStatus = domain.BetStatusVoid
+		} else {
+			finalStatus = domain.BetStatusWon
+		}
+	}
+
+	if finalStatus == domain.BetStatusUnspecified {
+		return nil // Still waiting on other legs
+	}
+
+	now := time.Now()
+	if err := uc.betRepo.SettleSlip(ctx, slipID, finalStatus, now); err != nil {
+		return err
+	}
+	slip.Status = finalStatus
+	slip.SettledAt = &now
+
+	// Handle Payout
+	if finalStatus == domain.BetStatusWon || finalStatus == domain.BetStatusVoid {
+		var payout int64
+		var reason string
+		if finalStatus == domain.BetStatusWon {
+			payout = slip.PotentialPayoutCents
+			reason = "Bet Won Payout"
+		} else {
+			payout = slip.TotalStakeCents // Refund stake on void
+			reason = "Bet Voided Refund"
+		}
+
+		refID := fmt.Sprintf("payout_%s", slipID)
+		if err := uc.walletGateway.CreditFunds(ctx, slip.UserID, payout, refID, reason); err != nil {
+			uc.log.Error("failed to credit winnings", zap.String("slip_id", slipID), zap.Error(err))
+			// Needs manual intervention or background retry in production
+		}
+	}
+
+	// Publish bet.settled event
+	if pubErr := uc.publisher.PublishBetSettled(ctx, slip); pubErr != nil {
+		uc.log.Error("failed to publish bet.settled event", zap.String("slip_id", slipID), zap.Error(pubErr))
+	}
+
+	return nil
 }

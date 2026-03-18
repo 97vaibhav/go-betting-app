@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"errors"
+	"time"
 
 	"go.uber.org/zap"
 	"gorm.io/gorm"
@@ -98,4 +99,51 @@ func (r *BetRepository) IsIdempotencyKeyUsed(ctx context.Context, idempotencyKey
 	}
 
 	return true, &slip, nil
+}
+
+func (r *BetRepository) GetPendingLegsByEventID(ctx context.Context, eventID string) ([]domain.BetLeg, error) {
+	const op = "postgres.BetRepository.GetPendingLegsByEventID"
+
+	var legs []domain.BetLeg
+	if err := r.db.WithContext(ctx).
+		Where("event_id = ? AND result = ?", eventID, domain.LegResultPending).
+		Find(&legs).Error; err != nil {
+		r.log.Error("failed to fetch pending legs", zap.String("event_id", eventID), zap.Error(err))
+		return nil, apperr.Internal(op, err)
+	}
+
+	return legs, nil
+}
+
+func (r *BetRepository) SettleLeg(ctx context.Context, legID string, result domain.LegResult) error {
+	const op = "postgres.BetRepository.SettleLeg"
+
+	res := r.db.WithContext(ctx).
+		Model(&domain.BetLeg{}).
+		Where("leg_id = ?", legID).
+		Update("result", result)
+
+	if res.Error != nil {
+		r.log.Error("failed to settle leg", zap.String("leg_id", legID), zap.Error(res.Error))
+		return apperr.Internal(op, res.Error)
+	}
+	return nil
+}
+
+func (r *BetRepository) SettleSlip(ctx context.Context, slipID string, status domain.BetStatus, settledAt time.Time) error {
+	const op = "postgres.BetRepository.SettleSlip"
+
+	res := r.db.WithContext(ctx).
+		Model(&domain.BetSlip{}).
+		Where("slip_id = ?", slipID).
+		Updates(map[string]interface{}{
+			"status":     status,
+			"settled_at": settledAt,
+		})
+
+	if res.Error != nil {
+		r.log.Error("failed to settle slip", zap.String("slip_id", slipID), zap.Error(res.Error))
+		return apperr.Internal(op, res.Error)
+	}
+	return nil
 }

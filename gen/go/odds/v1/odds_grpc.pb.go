@@ -19,9 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	OddsService_GetEvents_FullMethodName    = "/odds.v1.OddsService/GetEvents"
-	OddsService_GetMarkets_FullMethodName   = "/odds.v1.OddsService/GetMarkets"
-	OddsService_GetSelection_FullMethodName = "/odds.v1.OddsService/GetSelection"
+	OddsService_GetEvents_FullMethodName         = "/odds.v1.OddsService/GetEvents"
+	OddsService_GetMarkets_FullMethodName        = "/odds.v1.OddsService/GetMarkets"
+	OddsService_GetSelection_FullMethodName      = "/odds.v1.OddsService/GetSelection"
+	OddsService_UpdateEventResult_FullMethodName = "/odds.v1.OddsService/UpdateEventResult"
 )
 
 // OddsServiceClient is the client API for OddsService service.
@@ -31,6 +32,7 @@ type OddsServiceClient interface {
 	GetEvents(ctx context.Context, in *GetEventsRequest, opts ...grpc.CallOption) (*GetEventsResponse, error)
 	GetMarkets(ctx context.Context, in *GetMarketsRequest, opts ...grpc.CallOption) (*GetMarketsResponse, error)
 	GetSelection(ctx context.Context, in *GetSelectionRequest, opts ...grpc.CallOption) (*GetSelectionResponse, error)
+	UpdateEventResult(ctx context.Context, in *UpdateEventResultRequest, opts ...grpc.CallOption) (*UpdateEventResultResponse, error)
 }
 
 type oddsServiceClient struct {
@@ -71,6 +73,16 @@ func (c *oddsServiceClient) GetSelection(ctx context.Context, in *GetSelectionRe
 	return out, nil
 }
 
+func (c *oddsServiceClient) UpdateEventResult(ctx context.Context, in *UpdateEventResultRequest, opts ...grpc.CallOption) (*UpdateEventResultResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateEventResultResponse)
+	err := c.cc.Invoke(ctx, OddsService_UpdateEventResult_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // OddsServiceServer is the server API for OddsService service.
 // All implementations must embed UnimplementedOddsServiceServer
 // for forward compatibility.
@@ -78,6 +90,7 @@ type OddsServiceServer interface {
 	GetEvents(context.Context, *GetEventsRequest) (*GetEventsResponse, error)
 	GetMarkets(context.Context, *GetMarketsRequest) (*GetMarketsResponse, error)
 	GetSelection(context.Context, *GetSelectionRequest) (*GetSelectionResponse, error)
+	UpdateEventResult(context.Context, *UpdateEventResultRequest) (*UpdateEventResultResponse, error)
 	mustEmbedUnimplementedOddsServiceServer()
 }
 
@@ -96,6 +109,9 @@ func (UnimplementedOddsServiceServer) GetMarkets(context.Context, *GetMarketsReq
 }
 func (UnimplementedOddsServiceServer) GetSelection(context.Context, *GetSelectionRequest) (*GetSelectionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetSelection not implemented")
+}
+func (UnimplementedOddsServiceServer) UpdateEventResult(context.Context, *UpdateEventResultRequest) (*UpdateEventResultResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateEventResult not implemented")
 }
 func (UnimplementedOddsServiceServer) mustEmbedUnimplementedOddsServiceServer() {}
 func (UnimplementedOddsServiceServer) testEmbeddedByValue()                     {}
@@ -172,6 +188,24 @@ func _OddsService_GetSelection_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OddsService_UpdateEventResult_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateEventResultRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OddsServiceServer).UpdateEventResult(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OddsService_UpdateEventResult_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OddsServiceServer).UpdateEventResult(ctx, req.(*UpdateEventResultRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // OddsService_ServiceDesc is the grpc.ServiceDesc for OddsService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -190,6 +224,10 @@ var OddsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetSelection",
 			Handler:    _OddsService_GetSelection_Handler,
+		},
+		{
+			MethodName: "UpdateEventResult",
+			Handler:    _OddsService_UpdateEventResult_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

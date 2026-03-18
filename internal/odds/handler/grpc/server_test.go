@@ -28,6 +28,10 @@ func (m *mockEventRepo) GetEvents(ctx context.Context, status *domain.EventStatu
 	return nil, nil
 }
 
+func (m *mockEventRepo) UpdateEventResult(ctx context.Context, eventID string, homeScore, awayScore int32, status domain.EventStatus) (*domain.FootballEvent, error) {
+	return nil, nil
+}
+
 type mockMarketRepo struct {
 	getMarketsFunc   func(ctx context.Context, eventID string) ([]domain.Market, error)
 	getSelectionFunc func(ctx context.Context, selectionID string) (*domain.Selection, error)
@@ -60,7 +64,7 @@ func TestServer_GetEvents(t *testing.T) {
 		},
 	}
 
-	uc := usecase.NewOddsUseCase(mockRepo, nil, zaptest.NewLogger(t))
+	uc := usecase.NewOddsUseCase(mockRepo, nil, nil, zaptest.NewLogger(t))
 	srv := NewServer(uc)
 
 	req := &oddsv1.GetEventsRequest{
@@ -88,7 +92,7 @@ func TestServer_GetMarkets(t *testing.T) {
 		},
 	}
 
-	uc := usecase.NewOddsUseCase(nil, mockRepo, zaptest.NewLogger(t))
+	uc := usecase.NewOddsUseCase(nil, mockRepo, nil, zaptest.NewLogger(t))
 	srv := NewServer(uc)
 
 	req := &oddsv1.GetMarketsRequest{
@@ -118,7 +122,7 @@ func TestServer_GetSelection(t *testing.T) {
 		},
 	}
 
-	uc := usecase.NewOddsUseCase(nil, mockRepo, zaptest.NewLogger(t))
+	uc := usecase.NewOddsUseCase(nil, mockRepo, nil, zaptest.NewLogger(t))
 	srv := NewServer(uc)
 
 	req := &oddsv1.GetSelectionRequest{

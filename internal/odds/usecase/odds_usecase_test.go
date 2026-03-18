@@ -26,6 +26,10 @@ func (m *mockEventRepo) GetEvents(ctx context.Context, status *domain.EventStatu
 	return nil, nil
 }
 
+func (m *mockEventRepo) UpdateEventResult(ctx context.Context, eventID string, homeScore, awayScore int32, status domain.EventStatus) (*domain.FootballEvent, error) {
+	return nil, nil
+}
+
 type mockMarketRepo struct {
 	getMarketsFunc   func(ctx context.Context, eventID string) ([]domain.Market, error)
 	getSelectionFunc func(ctx context.Context, selectionID string) (*domain.Selection, error)
@@ -51,7 +55,7 @@ func TestGetEvents(t *testing.T) {
 	t.Parallel()
 
 	t.Run("invalid cursor format", func(t *testing.T) {
-		uc := NewOddsUseCase(nil, nil, zaptest.NewLogger(t))
+		uc := NewOddsUseCase(nil, nil, nil, zaptest.NewLogger(t))
 		
 		res, err := uc.GetEvents(context.Background(), nil, nil, 10, "invalid-base64")
 		require.Error(t, err)
@@ -77,7 +81,7 @@ func TestGetEvents(t *testing.T) {
 			},
 		}
 
-		uc := NewOddsUseCase(mockRepo, nil, zaptest.NewLogger(t))
+		uc := NewOddsUseCase(mockRepo, nil, nil, zaptest.NewLogger(t))
 		
 		res, err := uc.GetEvents(context.Background(), nil, nil, 20, "")
 		require.NoError(t, err)
@@ -103,7 +107,7 @@ func TestGetEvents(t *testing.T) {
 			},
 		}
 
-		uc := NewOddsUseCase(mockRepo, nil, zaptest.NewLogger(t))
+		uc := NewOddsUseCase(mockRepo, nil, nil, zaptest.NewLogger(t))
 		
 		res, err := uc.GetEvents(context.Background(), nil, nil, 2, "")
 		require.NoError(t, err)
@@ -137,7 +141,7 @@ func TestGetEvents(t *testing.T) {
 			},
 		}
 
-		uc := NewOddsUseCase(mockRepo, nil, zaptest.NewLogger(t))
+		uc := NewOddsUseCase(mockRepo, nil, nil, zaptest.NewLogger(t))
 		
 		res, err := uc.GetEvents(context.Background(), nil, nil, 0, token) // 0 should use default 20
 		require.NoError(t, err)
@@ -150,7 +154,7 @@ func TestGetMarkets(t *testing.T) {
 	t.Parallel()
 
 	t.Run("empty event id", func(t *testing.T) {
-		uc := NewOddsUseCase(nil, nil, zaptest.NewLogger(t))
+		uc := NewOddsUseCase(nil, nil, nil, zaptest.NewLogger(t))
 		
 		res, err := uc.GetMarkets(context.Background(), "")
 		require.Error(t, err)
@@ -171,7 +175,7 @@ func TestGetMarkets(t *testing.T) {
 			},
 		}
 
-		uc := NewOddsUseCase(nil, mockRepo, zaptest.NewLogger(t))
+		uc := NewOddsUseCase(nil, mockRepo, nil, zaptest.NewLogger(t))
 		
 		res, err := uc.GetMarkets(context.Background(), "e1")
 		require.NoError(t, err)
@@ -184,7 +188,7 @@ func TestGetSelection(t *testing.T) {
 	t.Parallel()
 
 	t.Run("empty selection id", func(t *testing.T) {
-		uc := NewOddsUseCase(nil, nil, zaptest.NewLogger(t))
+		uc := NewOddsUseCase(nil, nil, nil, zaptest.NewLogger(t))
 		
 		res, err := uc.GetSelection(context.Background(), "")
 		require.Error(t, err)
@@ -203,7 +207,7 @@ func TestGetSelection(t *testing.T) {
 			},
 		}
 
-		uc := NewOddsUseCase(nil, mockRepo, zaptest.NewLogger(t))
+		uc := NewOddsUseCase(nil, mockRepo, nil, zaptest.NewLogger(t))
 		
 		res, err := uc.GetSelection(context.Background(), "s1")
 		require.NoError(t, err)

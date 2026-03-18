@@ -120,3 +120,14 @@ func domainSelectionToProto(s *domain.Selection) *oddsv1.Selection {
 		CreatedAt:     timestamppb.New(s.CreatedAt),
 	}
 }
+
+func (s *Server) UpdateEventResult(ctx context.Context, req *oddsv1.UpdateEventResultRequest) (*oddsv1.UpdateEventResultResponse, error) {
+	event, err := s.uc.UpdateEventResult(ctx, req.GetEventId(), req.GetHomeScore(), req.GetAwayScore(), domain.EventStatus(req.GetStatus()))
+	if err != nil {
+		return nil, apperr.ToGRPCStatus(err)
+	}
+
+	return &oddsv1.UpdateEventResultResponse{
+		Event: domainEventToProto(event),
+	}, nil
+}

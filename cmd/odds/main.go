@@ -16,11 +16,13 @@ import (
 	"github.com/97vaibhav/go-betting-app/internal/odds/domain"
 	grpchandler "github.com/97vaibhav/go-betting-app/internal/odds/handler/grpc"
 	"github.com/97vaibhav/go-betting-app/internal/odds/repository/postgres"
+	"github.com/97vaibhav/go-betting-app/internal/odds/publisher"
 	"github.com/97vaibhav/go-betting-app/internal/odds/usecase"
 	"github.com/97vaibhav/go-betting-app/pkg/auth"
 	"github.com/97vaibhav/go-betting-app/pkg/config"
 	"github.com/97vaibhav/go-betting-app/pkg/database"
 	"github.com/97vaibhav/go-betting-app/pkg/interceptor"
+	appkafka "github.com/97vaibhav/go-betting-app/pkg/kafka"
 )
 
 func main() {
@@ -56,14 +58,23 @@ func main() {
 	authMgr := auth.NewManager(cfg.JWT)
 	eventRepo := postgres.NewEventRepository(db, log)
 	marketRepo := postgres.NewMarketRepository(db, log)
-	uc := usecase.NewOddsUseCase(eventRepo, marketRepo, log)
+
+	// Kafka producer for match.event topic
+	kafkaBrokers := []string{"localhost:9092"}
+	matchEventProducer := appkafka.NewProducer(kafkaBrokers, "match.event", log)
+	defer matchEventProducer.Close()
+	eventPublisher := publisher.NewMatchEventPublisher(matchEventProducer, log)
+
+	uc := usecase.NewOddsUseCase(eventRepo, marketRepo, eventPublisher, log)
 	srv := grpchandler.NewServer(uc)
 
-	// Since odds are usually public, skip auth for fetching events/markets/selections
+	// Since odds are usually public, skip auth for fetching events/markets/selections.
+	// Note: UpdateEventResult should require auth in production (admin-only).
 	skipMethods := map[string]struct{}{
-		oddsv1.OddsService_GetEvents_FullMethodName:    {},
-		oddsv1.OddsService_GetMarkets_FullMethodName:   {},
-		oddsv1.OddsService_GetSelection_FullMethodName: {},
+		oddsv1.OddsService_GetEvents_FullMethodName:          {},
+		oddsv1.OddsService_GetMarkets_FullMethodName:         {},
+		oddsv1.OddsService_GetSelection_FullMethodName:       {},
+		oddsv1.OddsService_UpdateEventResult_FullMethodName:  {},
 	}
 
 	grpcServer := grpc.NewServer(
