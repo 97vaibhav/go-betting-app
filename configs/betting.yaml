@@ -1,28 +1,20 @@
 server:
-  grpc_port: 50054
-  http_port: 8084
+  grpc:
+    port: 50054
 
-database:
+betting_db:
   host: localhost
   port: 5432
   user: betting
   password: betting_secret
   dbname: betting_db
   sslmode: disable
-  max_conns: 10
-  min_conns: 2
 
-redis:
-  addr: localhost:6379
-  password: ""
-  db: 3
-
-kafka:
-  brokers:
-    - localhost:9092
+services:
+  wallet:
+    address: "localhost:50053"
+  odds:
+    address: "localhost:50052"
 
 jwt:
-  secret: change-me-in-production
-  access_duration: 15m
-  refresh_duration: 168h
-  issuer: go-betting-app
+  secret: "YOUR_SUPER_SECRET_KEY_CHANGE_IN_PROD"
