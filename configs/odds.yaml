@@ -15,7 +15,7 @@ database:
 redis:
   addr: localhost:6379
   password: ""
-  db: 2
+  db: 0
 
 kafka:
   brokers:
