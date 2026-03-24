@@ -17,6 +17,7 @@ import (
 // The caller is responsible for closing the underlying *sql.DB when done.
 func Connect(cfg config.DatabaseConfig, log *zap.Logger) (*gorm.DB, error) {
 	gormLog := zapgorm2.New(log)
+	gormLog.IgnoreRecordNotFoundError = true
 	gormLog.SetAsDefault()
 
 	db, err := gorm.Open(postgres.Open(cfg.DSN()), &gorm.Config{

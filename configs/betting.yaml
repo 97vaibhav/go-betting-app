@@ -1,8 +1,8 @@
 server:
-  grpc:
-    port: 50054
+  grpc_port: 50054
+  http_port: 8084
 
-betting_db:
+database:
   host: localhost
   port: 5432
   user: betting
@@ -12,9 +12,12 @@ betting_db:
 
 services:
   wallet:
-    address: "localhost:50053"
-  odds:
     address: "localhost:50052"
+  odds:
+    address: "localhost:50053"
 
 jwt:
-  secret: "YOUR_SUPER_SECRET_KEY_CHANGE_IN_PROD"
+  secret: "change-me-in-production"
+  access_duration: 15m
+  refresh_duration: 168h
+  issuer: "go-betting-app"

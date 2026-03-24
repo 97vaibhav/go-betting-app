@@ -3,7 +3,7 @@
        ensure-migrate \
        docker-build docker-build-% \
        infra-up infra-down infra-logs \
-       run-%
+       run-% seed stop-all
 
 # Database connection defaults (override via env vars)
 DB_HOST     ?= localhost
@@ -55,8 +55,18 @@ run-all:
 		echo "Starting $$svc..."; \
 		go run ./cmd/$$svc --config configs/$$svc.yaml & \
 	done; \
-	echo "All services started in background. Use 'killall go' to stop (not recommended) or manage PIDs."; \
-	wait
+	echo "All services started in background. Use 'killall go' to stop (not recommended) or manage PIDs."
+
+# Seed the database with initial data
+seed:
+	@echo "Seeding databases..."
+	@go run cmd/seeder/main.go
+
+# Stop all services by looking up their PIDs via ports
+stop-all:
+	@echo "Stopping all processes listening on 8080 and 50051-50054..."
+	@lsof -ti :50051-50054,8080 | xargs kill 2>/dev/null || true
+	@echo "Stopped."
 
 # --- Migrations ---
 
