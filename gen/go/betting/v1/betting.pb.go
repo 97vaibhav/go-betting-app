@@ -7,6 +7,7 @@
 package bettingv1
 
 import (
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -812,7 +813,7 @@ var File_betting_v1_betting_proto protoreflect.FileDescriptor
 const file_betting_v1_betting_proto_rawDesc = "" +
 	"\n" +
 	"\x18betting/v1/betting.proto\x12\n" +
-	"betting.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf5\x02\n" +
+	"betting.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cgoogle/api/annotations.proto\"\xf5\x02\n" +
 	"\x06BetLeg\x12\x15\n" +
 	"\x06leg_id\x18\x01 \x01(\tR\x05legId\x12\x17\n" +
 	"\aslip_id\x18\x02 \x01(\tR\x06slipId\x12!\n" +
@@ -885,11 +886,11 @@ const file_betting_v1_betting_proto_rawDesc = "" +
 	"\x12LEG_RESULT_PENDING\x10\x01\x12\x12\n" +
 	"\x0eLEG_RESULT_WON\x10\x02\x12\x13\n" +
 	"\x0fLEG_RESULT_LOST\x10\x03\x12\x13\n" +
-	"\x0fLEG_RESULT_VOID\x10\x042\xee\x01\n" +
-	"\x0eBettingService\x12E\n" +
-	"\bPlaceBet\x12\x1b.betting.v1.PlaceBetRequest\x1a\x1c.betting.v1.PlaceBetResponse\x12?\n" +
-	"\x06GetBet\x12\x19.betting.v1.GetBetRequest\x1a\x1a.betting.v1.GetBetResponse\x12T\n" +
-	"\rGetBetHistory\x12 .betting.v1.GetBetHistoryRequest\x1a!.betting.v1.GetBetHistoryResponseBAZ?github.com/97vaibhav/go-betting-app/gen/go/betting/v1;bettingv1b\x06proto3"
+	"\x0fLEG_RESULT_VOID\x10\x042\xd7\x02\n" +
+	"\x0eBettingService\x12c\n" +
+	"\bPlaceBet\x12\x1b.betting.v1.PlaceBetRequest\x1a\x1c.betting.v1.PlaceBetResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/betting/place\x12c\n" +
+	"\x06GetBet\x12\x19.betting.v1.GetBetRequest\x1a\x1a.betting.v1.GetBetResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/betting/bets/{slip_id}\x12{\n" +
+	"\rGetBetHistory\x12 .betting.v1.GetBetHistoryRequest\x1a!.betting.v1.GetBetHistoryResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/betting/history/{user_id}BAZ?github.com/97vaibhav/go-betting-app/gen/go/betting/v1;bettingv1b\x06proto3"
 
 var (
 	file_betting_v1_betting_proto_rawDescOnce sync.Once

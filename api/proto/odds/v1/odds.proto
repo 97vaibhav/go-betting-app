@@ -5,6 +5,7 @@ package odds.v1;
 option go_package = "github.com/97vaibhav/go-betting-app/gen/go/odds/v1;oddsv1";
 
 import "google/protobuf/timestamp.proto";
+import "google/api/annotations.proto";
 
 enum EventStatus {
   EVENT_STATUS_UNSPECIFIED = 0;
@@ -93,8 +94,25 @@ message UpdateEventResultResponse {
 }
 
 service OddsService {
-  rpc GetEvents(GetEventsRequest) returns (GetEventsResponse);
-  rpc GetMarkets(GetMarketsRequest) returns (GetMarketsResponse);
-  rpc GetSelection(GetSelectionRequest) returns (GetSelectionResponse);
-  rpc UpdateEventResult(UpdateEventResultRequest) returns (UpdateEventResultResponse);
+  rpc GetEvents(GetEventsRequest) returns (GetEventsResponse) {
+    option (google.api.http) = {
+      get: "/v1/odds/events"
+    };
+  }
+  rpc GetMarkets(GetMarketsRequest) returns (GetMarketsResponse) {
+    option (google.api.http) = {
+      get: "/v1/odds/events/{event_id}/markets"
+    };
+  }
+  rpc GetSelection(GetSelectionRequest) returns (GetSelectionResponse) {
+    option (google.api.http) = {
+      get: "/v1/odds/selections/{selection_id}"
+    };
+  }
+  rpc UpdateEventResult(UpdateEventResultRequest) returns (UpdateEventResultResponse) {
+    option (google.api.http) = {
+      post: "/v1/odds/events/{event_id}/result"
+      body: "*"
+    };
+  }
 }

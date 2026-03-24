@@ -7,6 +7,7 @@
 package walletv1
 
 import (
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -802,7 +803,7 @@ var File_wallet_v1_wallet_proto protoreflect.FileDescriptor
 
 const file_wallet_v1_wallet_proto_rawDesc = "" +
 	"\n" +
-	"\x16wallet/v1/wallet.proto\x12\twallet.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc8\x02\n" +
+	"\x16wallet/v1/wallet.proto\x12\twallet.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cgoogle/api/annotations.proto\"\xc8\x02\n" +
 	"\x06Wallet\x12\x1b\n" +
 	"\twallet_id\x18\x01 \x01(\tR\bwalletId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1a\n" +
@@ -864,14 +865,14 @@ const file_wallet_v1_wallet_proto_rawDesc = "" +
 	"\x12REFERENCE_TYPE_BET\x10\x01\x12\x1a\n" +
 	"\x16REFERENCE_TYPE_DEPOSIT\x10\x02\x12\x1d\n" +
 	"\x19REFERENCE_TYPE_WITHDRAWAL\x10\x03\x12\x19\n" +
-	"\x15REFERENCE_TYPE_PAYOUT\x10\x042\xc4\x02\n" +
-	"\rWalletService\x12I\n" +
+	"\x15REFERENCE_TYPE_PAYOUT\x10\x042\xc4\x03\n" +
+	"\rWalletService\x12o\n" +
 	"\n" +
-	"GetBalance\x12\x1c.wallet.v1.GetBalanceRequest\x1a\x1d.wallet.v1.GetBalanceResponse\x12O\n" +
-	"\fReserveFunds\x12\x1e.wallet.v1.ReserveFundsRequest\x1a\x1f.wallet.v1.ReserveFundsResponse\x12I\n" +
+	"GetBalance\x12\x1c.wallet.v1.GetBalanceRequest\x1a\x1d.wallet.v1.GetBalanceResponse\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/wallet/balance/{user_id}\x12n\n" +
+	"\fReserveFunds\x12\x1e.wallet.v1.ReserveFundsRequest\x1a\x1f.wallet.v1.ReserveFundsResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/wallet/reserve\x12f\n" +
 	"\n" +
-	"DebitFunds\x12\x1c.wallet.v1.DebitFundsRequest\x1a\x1d.wallet.v1.DebitFundsResponse\x12L\n" +
-	"\vCreditFunds\x12\x1d.wallet.v1.CreditFundsRequest\x1a\x1e.wallet.v1.CreditFundsResponseB?Z=github.com/97vaibhav/go-betting-app/gen/go/wallet/v1;walletv1b\x06proto3"
+	"DebitFunds\x12\x1c.wallet.v1.DebitFundsRequest\x1a\x1d.wallet.v1.DebitFundsResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/wallet/debit\x12j\n" +
+	"\vCreditFunds\x12\x1d.wallet.v1.CreditFundsRequest\x1a\x1e.wallet.v1.CreditFundsResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/wallet/creditB?Z=github.com/97vaibhav/go-betting-app/gen/go/wallet/v1;walletv1b\x06proto3"
 
 var (
 	file_wallet_v1_wallet_proto_rawDescOnce sync.Once

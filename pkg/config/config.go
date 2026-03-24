@@ -16,6 +16,7 @@ type Config struct {
 	Redis    RedisConfig    `mapstructure:"redis"`
 	Kafka    KafkaConfig    `mapstructure:"kafka"`
 	JWT      JWTConfig      `mapstructure:"jwt"`
+	Gateway  GatewayConfig  `mapstructure:"gateway"`
 }
 
 type ServerConfig struct {
@@ -56,6 +57,12 @@ type JWTConfig struct {
 	AccessDuration  time.Duration `mapstructure:"access_duration"`
 	RefreshDuration time.Duration `mapstructure:"refresh_duration"`
 	Issuer          string        `mapstructure:"issuer"`
+}
+type GatewayConfig struct {
+	IdentityAddress string `mapstructure:"identity_address"`
+	WalletAddress   string `mapstructure:"wallet_address"`
+	OddsAddress     string `mapstructure:"odds_address"`
+	BettingAddress  string `mapstructure:"betting_address"`
 }
 
 // Load reads configuration from an optional YAML file and environment variables.
@@ -107,4 +114,9 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("jwt.access_duration", 15*time.Minute)
 	v.SetDefault("jwt.refresh_duration", 7*24*time.Hour)
 	v.SetDefault("jwt.issuer", "go-betting-app")
+
+	v.SetDefault("gateway.identity_address", "localhost:50051")
+	v.SetDefault("gateway.wallet_address", "localhost:50052")
+	v.SetDefault("gateway.odds_address", "localhost:50053")
+	v.SetDefault("gateway.betting_address", "localhost:50054")
 }

@@ -1,0 +1,8 @@
+server:
+  http_port: 8080
+
+gateway:
+  identity_address: "localhost:50051"
+  wallet_address: "localhost:50052"
+  odds_address: "localhost:50053"
+  betting_address: "localhost:50054"

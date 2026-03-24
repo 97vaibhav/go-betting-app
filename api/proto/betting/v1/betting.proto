@@ -5,6 +5,7 @@ package betting.v1;
 option go_package = "github.com/97vaibhav/go-betting-app/gen/go/betting/v1;bettingv1";
 
 import "google/protobuf/timestamp.proto";
+import "google/api/annotations.proto";
 
 enum BetType {
   BET_TYPE_UNSPECIFIED = 0;
@@ -95,7 +96,20 @@ message GetBetHistoryResponse {
 }
 
 service BettingService {
-  rpc PlaceBet(PlaceBetRequest) returns (PlaceBetResponse);
-  rpc GetBet(GetBetRequest) returns (GetBetResponse);
-  rpc GetBetHistory(GetBetHistoryRequest) returns (GetBetHistoryResponse);
+  rpc PlaceBet(PlaceBetRequest) returns (PlaceBetResponse) {
+    option (google.api.http) = {
+      post: "/v1/betting/place"
+      body: "*"
+    };
+  }
+  rpc GetBet(GetBetRequest) returns (GetBetResponse) {
+    option (google.api.http) = {
+      get: "/v1/betting/bets/{slip_id}"
+    };
+  }
+  rpc GetBetHistory(GetBetHistoryRequest) returns (GetBetHistoryResponse) {
+    option (google.api.http) = {
+      get: "/v1/betting/history/{user_id}"
+    };
+  }
 }

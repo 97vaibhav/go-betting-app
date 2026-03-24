@@ -12,7 +12,7 @@ DB_USER     ?= betting
 DB_PASSWORD ?= betting_secret
 DB_SSLMODE  ?= disable
 
-SERVICES     := identity wallet odds betting
+SERVICES     := identity wallet odds betting api-gateway
 DOCKER_REPO  ?= go-betting-app
 DOCKER_TAG   ?= latest
 COMPOSE_FILE := build/docker-compose.yml
@@ -48,6 +48,15 @@ clean:
 # Run a single service locally: make run-identity
 run-%:
 	@go run ./cmd/$* --config configs/$*.yaml
+
+# Run all services locally in the background
+run-all:
+	@for svc in $(SERVICES); do \
+		echo "Starting $$svc..."; \
+		go run ./cmd/$$svc --config configs/$$svc.yaml & \
+	done; \
+	echo "All services started in background. Use 'killall go' to stop (not recommended) or manage PIDs."; \
+	wait
 
 # --- Migrations ---
 

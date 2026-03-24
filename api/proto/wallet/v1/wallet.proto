@@ -5,6 +5,7 @@ package wallet.v1;
 option go_package = "github.com/97vaibhav/go-betting-app/gen/go/wallet/v1;walletv1";
 
 import "google/protobuf/timestamp.proto";
+import "google/api/annotations.proto";
 
 enum TransactionType {
   TRANSACTION_TYPE_UNSPECIFIED = 0;
@@ -90,8 +91,27 @@ message CreditFundsResponse {
 }
 
 service WalletService {
-  rpc GetBalance(GetBalanceRequest) returns (GetBalanceResponse);
-  rpc ReserveFunds(ReserveFundsRequest) returns (ReserveFundsResponse);
-  rpc DebitFunds(DebitFundsRequest) returns (DebitFundsResponse);
-  rpc CreditFunds(CreditFundsRequest) returns (CreditFundsResponse);
+  rpc GetBalance(GetBalanceRequest) returns (GetBalanceResponse) {
+    option (google.api.http) = {
+      get: "/v1/wallet/balance/{user_id}"
+    };
+  }
+  rpc ReserveFunds(ReserveFundsRequest) returns (ReserveFundsResponse) {
+    option (google.api.http) = {
+      post: "/v1/wallet/reserve"
+      body: "*"
+    };
+  }
+  rpc DebitFunds(DebitFundsRequest) returns (DebitFundsResponse) {
+    option (google.api.http) = {
+      post: "/v1/wallet/debit"
+      body: "*"
+    };
+  }
+  rpc CreditFunds(CreditFundsRequest) returns (CreditFundsResponse) {
+    option (google.api.http) = {
+      post: "/v1/wallet/credit"
+      body: "*"
+    };
+  }
 }

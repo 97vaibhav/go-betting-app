@@ -1,0 +1,355 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "betting/v1/betting.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "BettingService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/betting/bets/{slipId}": {
+      "get": {
+        "operationId": "BettingService_GetBet",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetBetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "slipId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "BettingService"
+        ]
+      }
+    },
+    "/v1/betting/history/{userId}": {
+      "get": {
+        "operationId": "BettingService_GetBetHistory",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetBetHistoryResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "BET_STATUS_UNSPECIFIED",
+              "BET_STATUS_PENDING",
+              "BET_STATUS_ACTIVE",
+              "BET_STATUS_WON",
+              "BET_STATUS_LOST",
+              "BET_STATUS_VOID",
+              "BET_STATUS_CASHED_OUT"
+            ],
+            "default": "BET_STATUS_UNSPECIFIED"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "BettingService"
+        ]
+      }
+    },
+    "/v1/betting/place": {
+      "post": {
+        "operationId": "BettingService_PlaceBet",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PlaceBetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1PlaceBetRequest"
+            }
+          }
+        ],
+        "tags": [
+          "BettingService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1BetLeg": {
+      "type": "object",
+      "properties": {
+        "legId": {
+          "type": "string"
+        },
+        "slipId": {
+          "type": "string"
+        },
+        "selectionId": {
+          "type": "string"
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "marketType": {
+          "type": "string"
+        },
+        "selectionName": {
+          "type": "string"
+        },
+        "oddsAtPlacement": {
+          "type": "string"
+        },
+        "stakeCents": {
+          "type": "string",
+          "format": "int64"
+        },
+        "result": {
+          "$ref": "#/definitions/v1LegResult"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1BetSlip": {
+      "type": "object",
+      "properties": {
+        "slipId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "betType": {
+          "$ref": "#/definitions/v1BetType"
+        },
+        "totalStakeCents": {
+          "type": "string",
+          "format": "int64"
+        },
+        "potentialPayoutCents": {
+          "type": "string",
+          "format": "int64"
+        },
+        "status": {
+          "$ref": "#/definitions/v1BetStatus"
+        },
+        "legs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1BetLeg"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "settledAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1BetStatus": {
+      "type": "string",
+      "enum": [
+        "BET_STATUS_UNSPECIFIED",
+        "BET_STATUS_PENDING",
+        "BET_STATUS_ACTIVE",
+        "BET_STATUS_WON",
+        "BET_STATUS_LOST",
+        "BET_STATUS_VOID",
+        "BET_STATUS_CASHED_OUT"
+      ],
+      "default": "BET_STATUS_UNSPECIFIED"
+    },
+    "v1BetType": {
+      "type": "string",
+      "enum": [
+        "BET_TYPE_UNSPECIFIED",
+        "BET_TYPE_SINGLE",
+        "BET_TYPE_ACCUMULATOR"
+      ],
+      "default": "BET_TYPE_UNSPECIFIED"
+    },
+    "v1GetBetHistoryResponse": {
+      "type": "object",
+      "properties": {
+        "betSlips": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1BetSlip"
+          }
+        },
+        "nextPageToken": {
+          "type": "string"
+        }
+      }
+    },
+    "v1GetBetResponse": {
+      "type": "object",
+      "properties": {
+        "betSlip": {
+          "$ref": "#/definitions/v1BetSlip"
+        }
+      }
+    },
+    "v1LegResult": {
+      "type": "string",
+      "enum": [
+        "LEG_RESULT_UNSPECIFIED",
+        "LEG_RESULT_PENDING",
+        "LEG_RESULT_WON",
+        "LEG_RESULT_LOST",
+        "LEG_RESULT_VOID"
+      ],
+      "default": "LEG_RESULT_UNSPECIFIED"
+    },
+    "v1PlaceBetLeg": {
+      "type": "object",
+      "properties": {
+        "selectionId": {
+          "type": "string"
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "marketType": {
+          "type": "string"
+        },
+        "stakeCents": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "v1PlaceBetRequest": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "betType": {
+          "$ref": "#/definitions/v1BetType"
+        },
+        "totalStakeCents": {
+          "type": "string",
+          "format": "int64"
+        },
+        "idempotencyKey": {
+          "type": "string"
+        },
+        "legs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1PlaceBetLeg"
+          }
+        }
+      }
+    },
+    "v1PlaceBetResponse": {
+      "type": "object",
+      "properties": {
+        "betSlip": {
+          "$ref": "#/definitions/v1BetSlip"
+        }
+      }
+    }
+  }
+}

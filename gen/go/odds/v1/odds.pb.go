@@ -7,6 +7,7 @@
 package oddsv1
 
 import (
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -838,7 +839,7 @@ var File_odds_v1_odds_proto protoreflect.FileDescriptor
 
 const file_odds_v1_odds_proto_rawDesc = "" +
 	"\n" +
-	"\x12odds/v1/odds.proto\x12\aodds.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa8\x03\n" +
+	"\x12odds/v1/odds.proto\x12\aodds.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cgoogle/api/annotations.proto\"\xa8\x03\n" +
 	"\rFootballEvent\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x1b\n" +
 	"\thome_team\x18\x02 \x01(\tR\bhomeTeam\x12\x1b\n" +
@@ -912,13 +913,13 @@ const file_odds_v1_odds_proto_rawDesc = "" +
 	"\x19MARKET_STATUS_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12MARKET_STATUS_OPEN\x10\x01\x12\x1b\n" +
 	"\x17MARKET_STATUS_SUSPENDED\x10\x02\x12\x18\n" +
-	"\x14MARKET_STATUS_CLOSED\x10\x032\xc1\x02\n" +
-	"\vOddsService\x12B\n" +
-	"\tGetEvents\x12\x19.odds.v1.GetEventsRequest\x1a\x1a.odds.v1.GetEventsResponse\x12E\n" +
+	"\x14MARKET_STATUS_CLOSED\x10\x032\xe1\x03\n" +
+	"\vOddsService\x12[\n" +
+	"\tGetEvents\x12\x19.odds.v1.GetEventsRequest\x1a\x1a.odds.v1.GetEventsResponse\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/odds/events\x12q\n" +
 	"\n" +
-	"GetMarkets\x12\x1a.odds.v1.GetMarketsRequest\x1a\x1b.odds.v1.GetMarketsResponse\x12K\n" +
-	"\fGetSelection\x12\x1c.odds.v1.GetSelectionRequest\x1a\x1d.odds.v1.GetSelectionResponse\x12Z\n" +
-	"\x11UpdateEventResult\x12!.odds.v1.UpdateEventResultRequest\x1a\".odds.v1.UpdateEventResultResponseB;Z9github.com/97vaibhav/go-betting-app/gen/go/odds/v1;oddsv1b\x06proto3"
+	"GetMarkets\x12\x1a.odds.v1.GetMarketsRequest\x1a\x1b.odds.v1.GetMarketsResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/v1/odds/events/{event_id}/markets\x12w\n" +
+	"\fGetSelection\x12\x1c.odds.v1.GetSelectionRequest\x1a\x1d.odds.v1.GetSelectionResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/v1/odds/selections/{selection_id}\x12\x88\x01\n" +
+	"\x11UpdateEventResult\x12!.odds.v1.UpdateEventResultRequest\x1a\".odds.v1.UpdateEventResultResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/v1/odds/events/{event_id}/resultB;Z9github.com/97vaibhav/go-betting-app/gen/go/odds/v1;oddsv1b\x06proto3"
 
 var (
 	file_odds_v1_odds_proto_rawDescOnce sync.Once

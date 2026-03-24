@@ -5,6 +5,7 @@ package identity.v1;
 option go_package = "github.com/97vaibhav/go-betting-app/gen/go/identity/v1;identityv1";
 
 import "google/protobuf/timestamp.proto";
+import "google/api/annotations.proto";
 
 enum KYCStatus {
   KYC_STATUS_UNSPECIFIED = 0;
@@ -73,8 +74,27 @@ message GetUserResponse {
 }
 
 service IdentityService {
-  rpc Register(RegisterRequest) returns (RegisterResponse);
-  rpc Login(LoginRequest) returns (LoginResponse);
-  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
-  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc Register(RegisterRequest) returns (RegisterResponse) {
+    option (google.api.http) = {
+      post: "/v1/identity/register"
+      body: "*"
+    };
+  }
+  rpc Login(LoginRequest) returns (LoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/identity/login"
+      body: "*"
+    };
+  }
+  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse) {
+    option (google.api.http) = {
+      post: "/v1/identity/validate"
+      body: "*"
+    };
+  }
+  rpc GetUser(GetUserRequest) returns (GetUserResponse) {
+    option (google.api.http) = {
+      get: "/v1/identity/users/{user_id}"
+    };
+  }
 }

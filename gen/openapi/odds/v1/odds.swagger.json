@@ -1,0 +1,383 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "odds/v1/odds.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "OddsService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/odds/events": {
+      "get": {
+        "operationId": "OddsService_GetEvents",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetEventsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "EVENT_STATUS_UNSPECIFIED",
+              "EVENT_STATUS_UPCOMING",
+              "EVENT_STATUS_LIVE",
+              "EVENT_STATUS_FINISHED"
+            ],
+            "default": "EVENT_STATUS_UNSPECIFIED"
+          },
+          {
+            "name": "competition",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "OddsService"
+        ]
+      }
+    },
+    "/v1/odds/events/{eventId}/markets": {
+      "get": {
+        "operationId": "OddsService_GetMarkets",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetMarketsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "OddsService"
+        ]
+      }
+    },
+    "/v1/odds/events/{eventId}/result": {
+      "post": {
+        "operationId": "OddsService_UpdateEventResult",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateEventResultResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/OddsServiceUpdateEventResultBody"
+            }
+          }
+        ],
+        "tags": [
+          "OddsService"
+        ]
+      }
+    },
+    "/v1/odds/selections/{selectionId}": {
+      "get": {
+        "operationId": "OddsService_GetSelection",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetSelectionResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "selectionId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "OddsService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "OddsServiceUpdateEventResultBody": {
+      "type": "object",
+      "properties": {
+        "homeScore": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "awayScore": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "status": {
+          "$ref": "#/definitions/v1EventStatus"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1EventStatus": {
+      "type": "string",
+      "enum": [
+        "EVENT_STATUS_UNSPECIFIED",
+        "EVENT_STATUS_UPCOMING",
+        "EVENT_STATUS_LIVE",
+        "EVENT_STATUS_FINISHED"
+      ],
+      "default": "EVENT_STATUS_UNSPECIFIED"
+    },
+    "v1FootballEvent": {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "homeTeam": {
+          "type": "string"
+        },
+        "awayTeam": {
+          "type": "string"
+        },
+        "competition": {
+          "type": "string"
+        },
+        "kickOffTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "$ref": "#/definitions/v1EventStatus"
+        },
+        "homeScore": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "awayScore": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1GetEventsResponse": {
+      "type": "object",
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1FootballEvent"
+          }
+        },
+        "nextPageToken": {
+          "type": "string"
+        }
+      }
+    },
+    "v1GetMarketsResponse": {
+      "type": "object",
+      "properties": {
+        "markets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Market"
+          }
+        }
+      }
+    },
+    "v1GetSelectionResponse": {
+      "type": "object",
+      "properties": {
+        "selection": {
+          "$ref": "#/definitions/v1Selection"
+        }
+      }
+    },
+    "v1Market": {
+      "type": "object",
+      "properties": {
+        "marketId": {
+          "type": "string"
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "marketType": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/v1MarketStatus"
+        },
+        "suspendReason": {
+          "type": "string"
+        },
+        "selections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Selection"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1MarketStatus": {
+      "type": "string",
+      "enum": [
+        "MARKET_STATUS_UNSPECIFIED",
+        "MARKET_STATUS_OPEN",
+        "MARKET_STATUS_SUSPENDED",
+        "MARKET_STATUS_CLOSED"
+      ],
+      "default": "MARKET_STATUS_UNSPECIFIED"
+    },
+    "v1Selection": {
+      "type": "object",
+      "properties": {
+        "selectionId": {
+          "type": "string"
+        },
+        "marketId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oddsDecimal": {
+          "type": "string"
+        },
+        "oddsUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1UpdateEventResultResponse": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "$ref": "#/definitions/v1FootballEvent"
+        }
+      }
+    }
+  }
+}
