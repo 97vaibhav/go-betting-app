@@ -2,6 +2,7 @@ package interceptor
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"go.uber.org/zap"
@@ -99,7 +100,7 @@ func UnaryAuth(mgr *auth.Manager, skipMethods map[string]struct{}) grpc.UnarySer
 
 		claims, err := mgr.ValidateToken(token)
 		if err != nil {
-			return nil, apperr.ToGRPCStatus(apperr.Unauthorized("auth.interceptor", "invalid token"))
+			return nil, apperr.ToGRPCStatus(apperr.Unauthorized("auth.interceptor", fmt.Sprintf("invalid token: %v", err)))
 		}
 
 		ctx = context.WithValue(ctx, userIDKey{}, claims.UserID)
@@ -130,5 +131,19 @@ func UnaryRecovery(log *zap.Logger) grpc.UnaryServerInterceptor {
 			}
 		}()
 		return handler(ctx, req)
+	}
+}
+
+// ForwardAuthClientInterceptor automatically extracts the "authorization" metadata from the incoming context
+// and attaches it to the outgoing context for backend-to-backend gRPC calls.
+func ForwardAuthClientInterceptor() grpc.UnaryClientInterceptor {
+	return func(ctx context.Context, method string, req, reply interface{}, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+		md, ok := metadata.FromIncomingContext(ctx)
+		if ok {
+			if auth := md.Get("authorization"); len(auth) > 0 {
+				ctx = metadata.AppendToOutgoingContext(ctx, "authorization", auth[0])
+			}
+		}
+		return invoker(ctx, method, req, reply, cc, opts...)
 	}
 }

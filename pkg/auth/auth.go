@@ -81,7 +81,7 @@ func (m *Manager) ValidateToken(tokenStr string) (*Claims, error) {
 		return m.secret, nil
 	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 	if err != nil {
-		return nil, fmt.Errorf("parsing token: %w", err)
+		return nil, fmt.Errorf("parsing token: %v", err)
 	}
 
 	claims, ok := token.Claims.(*Claims)

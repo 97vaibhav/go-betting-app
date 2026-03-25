@@ -55,7 +55,8 @@ run-all:
 		echo "Starting $$svc..."; \
 		go run ./cmd/$$svc --config configs/$$svc.yaml & \
 	done; \
-	echo "All services started in background. Use 'killall go' to stop (not recommended) or manage PIDs."
+	echo "All services started in background. Press Ctrl+C to stop."; \
+	wait
 
 # Seed the database with initial data
 seed:

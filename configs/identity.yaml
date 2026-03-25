@@ -22,7 +22,7 @@ kafka:
     - localhost:9092
 
 jwt:
-  secret: change-me-in-production
+  secret: "change-me-in-production"
   access_duration: 15m
   refresh_duration: 168h
-  issuer: go-betting-app
+  issuer: "go-betting-app"

@@ -33,6 +33,14 @@ func (uc *UseCase) ReserveFunds(ctx context.Context, p ReserveFundsParams) (*dom
 		return nil, apperr.Validation(op, "amount_cents must be positive")
 	}
 
-	return nil, apperr.Unimplemented(op, "ReserveFunds is not implemented in phase 3")
+	// For Phase 3, we simply alias ReserveFunds to DebitFunds
+	// so the betting pipeline can complete successfully.
+	return uc.DebitFunds(ctx, DebitFundsParams{
+		UserID:        p.UserID,
+		AmountCents:   p.AmountCents,
+		ReferenceType: domain.ReferenceTypeBet,
+		ReferenceID:   p.ReferenceID,
+		Description:   p.Description + " (Auto-debit from Reserve)",
+	})
 }
 

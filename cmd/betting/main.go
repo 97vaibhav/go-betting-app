@@ -62,17 +62,32 @@ func main() {
 	authMgr := auth.NewManager(cfg.JWT)
 	betRepo := betpostgres.NewBetRepository(db, log)
 
-	oddsAddress := "localhost:50052"
-	walletAddress := "localhost:50053"
+	oddsAddress := cfg.Gateway.OddsAddress
+	walletAddress := cfg.Gateway.WalletAddress
+	
+	if oddsAddress == "" {
+		oddsAddress = "localhost:50053"
+	}
+	if walletAddress == "" {
+		walletAddress = "localhost:50052"
+	}
 
-	oddsConn, err := grpc.Dial(oddsAddress, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	oddsConn, err := grpc.Dial(
+		oddsAddress,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithUnaryInterceptor(interceptor.ForwardAuthClientInterceptor()),
+	)
 	if err != nil {
 		log.Fatal("failed to dial odds service", zap.Error(err))
 	}
 	defer oddsConn.Close()
 	oddsGateway := gatewaygrpc.NewOddsGateway(oddsConn, log)
 
-	walletConn, err := grpc.Dial(walletAddress, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	walletConn, err := grpc.Dial(
+		walletAddress,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithUnaryInterceptor(interceptor.ForwardAuthClientInterceptor()),
+	)
 	if err != nil {
 		log.Fatal("failed to dial wallet service", zap.Error(err))
 	}

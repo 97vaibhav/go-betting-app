@@ -58,7 +58,11 @@ func main() {
 	uc := usecase.New(walletRepo, ledgerRepo, log)
 	srv := grpchandler.NewServer(uc)
 
-	skipMethods := map[string]struct{}{}
+	// CreditFunds is triggered asynchronously from a Kafka consumer natively in the
+	// Betting service, which possesses no user JWT. Skip auth for this internal M2M call.
+	skipMethods := map[string]struct{}{
+		walletv1.WalletService_CreditFunds_FullMethodName: {},
+	}
 
 	grpcServer := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
