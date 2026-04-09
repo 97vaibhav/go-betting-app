@@ -1,0 +1,36 @@
+{
+  "mcpServers": {
+    "postgres-identity": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://<DB_USER>:<DB_PASSWORD>@<DB_HOST>:5432/identity_db"
+      ]
+    },
+    "postgres-wallet": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://<DB_USER>:<DB_PASSWORD>@<DB_HOST>:5432/wallet_db"
+      ]
+    },
+    "postgres-odds": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://<DB_USER>:<DB_PASSWORD>@<DB_HOST>:5432/odds_db"
+      ]
+    },
+    "postgres-betting": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://<DB_USER>:<DB_PASSWORD>@<DB_HOST>:5432/betting_db"
+      ]
+    }
+  }
+}
